@@ -36,7 +36,7 @@ export const GET: APIRoute = async ({ request, redirect, cookies, locals }) => {
     await db.prepare(`
       INSERT INTO users (id, provider, provider_user_id, name, email, avatar_url, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET name=excluded.name, email=excluded.email, updated_at=excluded.updated_at
+      ON CONFLICT(id) DO UPDATE SET name=excluded.name, email=excluded.email, avatar_url=excluded.avatar_url, updated_at=excluded.updated_at
     `).bind(
       userId,
       provider,

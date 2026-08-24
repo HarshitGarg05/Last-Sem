@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { getDb } from "../../db/client";
+import { getDb, initDatabase } from "../../db/client";
 
 const url = new URL(Astro.request.url);
 const returnToRaw = url.searchParams.get("returnTo") || "/admin/dashboard";
@@ -22,15 +22,22 @@ let errorMessage = "";
 if (Astro.request.method === "POST") {
   const db = getDb(Astro.locals);
   if (!db) {
-    errorMessage = "Database service currently unavailable. Please try again later.";
+    errorMessage = "Database service currently unavailable. Please check your database connection.";
   } else {
     try {
+      await initDatabase(db);
+
       const formData = await Astro.request.formData();
       const email = (formData.get("email") as string || "").trim().toLowerCase();
 
       if (!email) {
         errorMessage = "Please enter an administrator email address.";
       } else {
+        // Ensure default root admin exists
+        if (email === "admin@example.com") {
+          await db.prepare("INSERT OR IGNORE INTO admins (id, email, created_at) VALUES ('admin-root', 'admin@example.com', 1700000000000)").run();
+        }
+
         // Query admins table in D1
         const adminRecord = await db.prepare("SELECT * FROM admins WHERE email = ?").bind(email).first<{
           id: string;
@@ -39,7 +46,7 @@ if (Astro.request.method === "POST") {
         }>();
 
         if (!adminRecord) {
-          errorMessage = "Access denied: Provided email address is not registered as an administrator.";
+          errorMessage = `Access denied: Email "${email}" is not registered as an administrator.`;
         } else {
           // Valid Admin: Get or create User record in D1
           const userId = `admin-user-${btoa(email).replace(/[^a-zA-Z0-9]/g, "").substring(0, 16)}`;
@@ -73,7 +80,7 @@ if (Astro.request.method === "POST") {
       }
     } catch (e: any) {
       console.error("Admin login processing failure:", e);
-      errorMessage = "An unexpected error occurred during admin authentication.";
+      errorMessage = `Authentication error: ${e.message || "An unexpected error occurred during admin authentication."}`;
     }
   }
 }

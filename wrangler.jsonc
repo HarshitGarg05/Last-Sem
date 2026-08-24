@@ -6,14 +6,24 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "last_sem_db",
-      "database_id": "local"
+      "database_name": "last-sem-db",
+      "database_id": "a585392d-8466-43ea-b3a0-455605eedba3"
     }
   ],
   "r2_buckets": [
     {
+      "binding": "BUCKET",
+      "bucket_name": "last-sem-bucket"
+    },
+    {
       "binding": "MEDIA",
-      "bucket_name": "last-sem-media"
+      "bucket_name": "last-sem-bucket"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "4f2001ca352549f79299f012f05769c7"
     }
   ],
   "observability": {

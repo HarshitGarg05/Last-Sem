@@ -3,8 +3,9 @@ import { initDatabase, getDb } from "./db/client";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const db = getDb(context.locals);
-  
-
+  if (db) {
+    await initDatabase(db);
+  }
 
   const sessionCookie = context.cookies.get("session_id")?.value;
   context.locals.user = undefined;
