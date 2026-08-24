@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { getDb } from "../../db/client";
 
 export const GET: APIRoute = async ({ request, redirect, cookies, locals }) => {
   const url = new URL(request.url);
@@ -14,7 +15,7 @@ export const GET: APIRoute = async ({ request, redirect, cookies, locals }) => {
   };
   const returnTo = cleanReturnTo(returnToRaw);
 
-  const db = locals.runtime?.env?.DB;
+  const db = getDb(locals);
   if (!db) {
     return new Response("Database connection not available", { status: 500 });
   }

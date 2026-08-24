@@ -1,7 +1,8 @@
 import type { APIRoute } from "astro";
+import { getDb } from "../../db/client";
 
 export const POST: APIRoute = async ({ cookies, redirect, locals }) => {
-  const db = locals.runtime?.env?.DB;
+  const db = getDb(locals);
   const sessionId = cookies.get("session_id")?.value;
 
   if (sessionId && db) {

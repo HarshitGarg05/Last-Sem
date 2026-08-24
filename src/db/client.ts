@@ -8,35 +8,41 @@ export function getDb(locals?: any): D1Database | null {
     if (env && (env as any).DB) {
       return (env as any).DB as D1Database;
     }
-  } catch (e) {
-    // fallback if env is not directly imported
-  }
+  } catch (e) {}
+
   if (locals) {
     try {
-      const db = (locals as any).cloudflare?.env?.DB || (locals as any).env?.DB;
+      const db =
+        (locals as any).cloudflare?.env?.DB ||
+        (locals as any).env?.DB ||
+        (locals as any).runtime?.env?.DB;
       if (db) return db as D1Database;
-    } catch (e) {
-      // ignore getter exception in Astro
-    }
+    } catch (e) {}
   }
   return null;
 }
 
 export function getBucket(locals?: any): R2Bucket | null {
   try {
+    if (env && (env as any).BUCKET) {
+      return (env as any).BUCKET as R2Bucket;
+    }
     if (env && (env as any).MEDIA) {
       return (env as any).MEDIA as R2Bucket;
     }
-  } catch (e) {
-    // fallback
-  }
+  } catch (e) {}
+
   if (locals) {
     try {
-      const bucket = (locals as any).cloudflare?.env?.MEDIA || (locals as any).env?.MEDIA;
+      const bucket =
+        (locals as any).cloudflare?.env?.BUCKET ||
+        (locals as any).cloudflare?.env?.MEDIA ||
+        (locals as any).env?.BUCKET ||
+        (locals as any).env?.MEDIA ||
+        (locals as any).runtime?.env?.BUCKET ||
+        (locals as any).runtime?.env?.MEDIA;
       if (bucket) return bucket as R2Bucket;
-    } catch (e) {
-      // ignore getter exception
-    }
+    } catch (e) {}
   }
   return null;
 }
