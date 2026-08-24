@@ -1,0 +1,192 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getDb } from "../../db/client";
+
+const { slug } = Astro.params;
+const db = getDb(Astro.locals);
+
+let resource: any = null;
+let fileInfo: any = null;
+let context: any = null;
+let related: any[] = [];
+
+if (db) {
+  try {
+    resource = await db.prepare("SELECT * FROM resources WHERE slug = ?").bind(slug).first<any>();
+    
+    if (resource && resource.is_published === 1) {
+      fileInfo = await db.prepare("SELECT * FROM resource_files WHERE resource_id = ?").bind(resource.id).first<any>();
+      
+      context = await db.prepare(`
+        SELECT s.name as subjectName, s.slug as subjectSlug,
+               sem.name as semesterName, sem.slug as semesterSlug,
+               c.name as courseName, c.slug as courseSlug,
+               u.name as universityName, u.slug as universitySlug
+        FROM subjects s
+        JOIN semesters sem ON s.semester_id = sem.id
+        JOIN courses c ON sem.course_id = c.id
+        JOIN universities u ON c.university_id = u.id
+        WHERE s.id = ?
+      `).bind(resource.subject_id).first<any>();
+
+      const { results: rRes } = await db.prepare(`
+        SELECT title, slug, type FROM resources WHERE subject_id = ? AND id != ? AND is_published = 1 LIMIT 3
+      `).bind(resource.subject_id, resource.id).all<any>();
+      related = rRes || [];
+    }
+  } catch (e) {
+    console.error("Error loading resource detail:", e);
+  }
+}
+
+if (!resource || !context || resource.is_published === 0) {
+  return Astro.redirect("/404");
+}
+
+function formatBytes(bytes: number, decimals = 2) {
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
+}
+
+const breadcrumbs = [
+  { name: context.universityName, url: `/university/${context.universitySlug}` },
+  { name: context.courseName, url: `/university/${context.universitySlug}/${context.courseSlug}` },
+  { name: context.semesterName, url: `/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}` },
+  { name: context.subjectName, url: `/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}/${context.subjectSlug}` },
+  { name: resource.title }
+];
+
+const { user } = Astro.locals;
+const url = new URL(Astro.request.url);
+const returnToPath = url.pathname + url.search;
+---
+
+<Layout 
+  title={`${resource.title} (${resource.type}) | Last Sem`} 
+  description={`Download ${resource.title} (${resource.type}) for ${context.subjectName} under ${context.semesterName} at ${context.universityName} on Last Sem.`}
+  breadcrumbs={breadcrumbs}
+>
+  <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
+    <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="bg-primary text-on-primary text-[10px] uppercase font-mono px-2 py-0.5 rounded shadow-lvl1">
+          {resource.type}
+        </span>
+        <span class="text-xs text-mute font-mono">{context.universityName}</span>
+      </div>
+      <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-ink mb-4 max-w-[800px] leading-tight">
+        {resource.title}
+      </h1>
+      <p class="text-sm md:text-base text-body max-w-[700px] leading-relaxed">{resource.description}</p>
+    </div>
+  </div>
+
+  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- Left Column (8 cols) -->
+    <div class="lg:col-span-8 space-y-8">
+      
+      <!-- Download Box -->
+      <div class="bg-canvas border border-hairline rounded-lg p-6 md:p-8 shadow-lvl2">
+        <h2 class="text-lg font-bold text-ink mb-4">File Download</h2>
+        
+        {fileInfo ? (
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 bg-canvas-soft border border-hairline p-5 rounded-lg">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-canvas rounded border border-hairline flex items-center justify-center text-link shadow-lvl1 shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="font-medium text-sm text-ink block break-all">{fileInfo.file_name}</span>
+                <span class="text-xs text-mute font-mono">{formatBytes(fileInfo.file_size)} &bull; {fileInfo.file_name.split('.').pop()?.toUpperCase()}</span>
+              </div>
+            </div>
+
+            {user ? (
+              <a 
+                href={`/api/resources/${resource.id}/download`}
+                class="bg-primary hover:bg-ink text-on-primary text-sm font-semibold px-6 py-2.5 rounded-full cursor-pointer shadow-lvl2 transition-colors whitespace-nowrap"
+              >
+                Download File
+              </a>
+            ) : (
+              <div class="flex flex-col gap-2 w-full sm:w-auto">
+                <a 
+                  href={`/login?returnTo=${encodeURIComponent(returnToPath)}`}
+                  class="bg-primary hover:bg-ink text-on-primary text-sm font-semibold px-6 py-2.5 rounded-full cursor-pointer shadow-lvl2 transition-colors text-center whitespace-nowrap"
+                >
+                  Sign In to Download
+                </a>
+                <span class="text-[10px] text-mute text-center">Requires Google or GitHub authentication.</span>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p class="text-sm text-body">No file is attached to this resource record.</p>
+        )}
+      </div>
+
+      <!-- Detail cards -->
+      <div class="bg-canvas border border-hairline rounded-lg p-6">
+        <h2 class="text-xs font-bold uppercase font-mono tracking-wider text-mute mb-4">Curriculum Details</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <span class="text-[10px] text-mute font-mono block">UNIVERSITY</span>
+            <a href={`/university/${context.universitySlug}`} class="text-sm text-link hover:text-link-deep font-medium">{context.universityName}</a>
+          </div>
+          <div>
+            <span class="text-[10px] text-mute font-mono block">COURSE / BRANCH</span>
+            <a href={`/university/${context.universitySlug}/${context.courseSlug}`} class="text-sm text-link hover:text-link-deep font-medium">{context.courseName}</a>
+          </div>
+          <div>
+            <span class="text-[10px] text-mute font-mono block">SEMESTER</span>
+            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}`} class="text-sm text-link hover:text-link-deep font-medium">{context.semesterName}</a>
+          </div>
+          <div>
+            <span class="text-[10px] text-mute font-mono block">SUBJECT</span>
+            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}/${context.subjectSlug}`} class="text-sm text-link hover:text-link-deep font-medium">{context.subjectName}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column (4 cols) -->
+    <div class="lg:col-span-4 space-y-6">
+      
+      <!-- Related resources -->
+      {related.length > 0 && (
+        <div class="bg-canvas border border-hairline rounded-lg p-6">
+          <h3 class="font-semibold text-sm uppercase tracking-wider text-mute font-mono mb-4">Related Materials</h3>
+          <div class="space-y-3">
+            {related.map(res => (
+              <a 
+                href={`/resource/${res.slug}`}
+                class="block group"
+              >
+                <span class="bg-canvas-soft border border-hairline px-1.5 py-0.5 rounded text-[8px] text-body uppercase font-mono inline-block mb-1">
+                  {res.type}
+                </span>
+                <h4 class="text-sm font-medium text-ink group-hover:text-link transition-colors line-clamp-2">
+                  {res.title}
+                </h4>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- Information Card -->
+      <div class="bg-canvas border border-hairline rounded-lg p-6 text-xs text-body space-y-2">
+        <h4 class="font-bold text-ink text-sm">Free Academic Access</h4>
+        <p>All materials are uploaded for student study preparation and are free to access.</p>
+      </div>
+
+    </div>
+  </div>
+</Layout>

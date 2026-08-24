@@ -1,0 +1,30 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="404 - Page Not Found | Last Sem" description="The requested page could not be found on Last Sem. Search for notes and study materials below.">
+  <div class="mesh-gradient-bg min-h-[calc(100vh-64px-180px)] flex flex-col items-center justify-center px-4 py-16 text-center">
+    <span class="font-mono text-xs uppercase tracking-wider text-error-deep mb-2 font-semibold bg-error-soft/40 px-2.5 py-1 border border-error-soft rounded">Error 404</span>
+    <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-ink mb-4 font-sans">Page Not Found</h1>
+    <p class="text-sm text-body mb-8 max-w-[400px]">The page you are looking for might have been removed, renamed, or is temporarily unavailable.</p>
+
+    <!-- Search box -->
+    <form action="/search" method="GET" class="w-full max-w-[450px] flex items-center gap-2 p-1.5 bg-canvas border border-hairline rounded-full shadow-lvl3 hover:shadow-lvl4 transition-all mb-6">
+      <input 
+        type="text" 
+        name="q" 
+        placeholder="Search subjects, notes, papers..." 
+        class="w-full bg-transparent border-0 text-sm text-ink pl-3 focus:outline-none placeholder:text-mute"
+        required
+      />
+      <button 
+        type="submit" 
+        class="bg-primary hover:bg-ink text-on-primary text-xs font-semibold px-5 py-2.5 rounded-full cursor-pointer transition-colors"
+      >
+        Search
+      </button>
+    </form>
+
+    <a href="/" class="text-sm font-semibold text-link hover:text-link-deep transition-colors">&larr; Return to Homepage</a>
+  </div>
+</Layout>

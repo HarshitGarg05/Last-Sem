@@ -1,0 +1,234 @@
+---
+import "../styles/global.css";
+
+interface Breadcrumb {
+  name: string;
+  url?: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  ogType?: string;
+  ogImage?: string;
+  schema?: Record<string, any>;
+  breadcrumbs?: Breadcrumb[];
+}
+
+const {
+  title,
+  description,
+  canonical,
+  ogType = "website",
+  ogImage = "/og-image.jpg",
+  schema,
+  breadcrumbs
+} = Astro.props;
+
+const url = new URL(Astro.request.url);
+const currentUrl = canonical || url.href;
+
+// Access authenticated user from Astro locals
+const { user } = Astro.locals;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Anti-flash inline theme script -->
+    <script is:inline>
+      (function() {
+        try {
+          var theme = localStorage.getItem('theme');
+          var isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    
+    <!-- Primary Meta Tags -->
+    <title>{title.includes("Last Sem") ? title : `${title} | Last Sem`}</title>
+    <meta name="title" content={title.includes("Last Sem") ? title : `${title} | Last Sem`} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={currentUrl} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={currentUrl} />
+    <meta property="og:title" content={title.includes("Last Sem") ? title : `${title} | Last Sem`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage.startsWith("http") ? ogImage : new URL(ogImage, url.origin).href} />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={currentUrl} />
+    <meta property="twitter:title" content={title.includes("Last Sem") ? title : `${title} | Last Sem`} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content={ogImage.startsWith("http") ? ogImage : new URL(ogImage, url.origin).href} />
+
+    <!-- Schema.org JSON-LD -->
+    {schema && (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+    )}
+  </head>
+  <body class="flex flex-col min-h-screen bg-canvas-soft text-ink antialiased">
+    <!-- Header -->
+    <header class="sticky top-0 z-40 w-full h-[64px] bg-canvas/80 backdrop-blur-md border-b border-hairline flex items-center">
+      <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex justify-between items-center">
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-2 font-sans font-semibold tracking-tight text-lg text-ink">
+          <svg class="w-5 h-5 text-link" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="currentColor"/>
+            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Last Sem</span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="flex items-center gap-3 text-sm font-medium">
+          <a href="/search" class="text-body hover:text-ink transition-colors px-2 py-1">Search</a>
+          <a href="/about" class="text-body hover:text-ink transition-colors px-2 py-1 hidden sm:inline-block">About</a>
+          
+          <!-- Single Compact Theme Toggle Button -->
+          <button 
+            id="theme-toggle-btn"
+            type="button" 
+            aria-label="Toggle dark mode"
+            onclick="window.toggleTheme()" 
+            class="w-8 h-8 rounded-full border border-hairline bg-canvas flex items-center justify-center text-body hover:text-ink hover:border-hairline-strong transition-all cursor-pointer shadow-lvl1"
+          >
+            <!-- Moon icon (shows in light mode) -->
+            <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+            <!-- Sun icon (shows in dark mode) -->
+            <svg class="w-4 h-4 hidden dark:block text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+          </button>
+
+          {user ? (
+            <div class="flex items-center gap-3 ml-2 border-l border-hairline pl-3">
+              {user.isAdmin && (
+                <a href="/admin/dashboard" class="text-link hover:text-link-deep transition-colors px-2 py-1 font-semibold text-xs">
+                  Admin Panel
+                </a>
+              )}
+              <div class="flex items-center gap-2">
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt={user.name} class="w-7 h-7 rounded-full border border-hairline" />
+                ) : (
+                  <div class="w-7 h-7 rounded-full bg-canvas-soft-2 border border-hairline flex items-center justify-center font-bold text-xs uppercase text-body">
+                    {user.name.charAt(0)}
+                  </div>
+                )}
+                <span class="text-body hidden md:inline-block max-w-[100px] truncate">{user.name}</span>
+              </div>
+              <form action="/api/auth/logout" method="POST" class="inline">
+                <button type="submit" class="text-mute hover:text-ink transition-colors text-xs py-1 px-2 border border-hairline rounded bg-canvas cursor-pointer">
+                  Sign Out
+                </button>
+              </form>
+            </div>
+          ) : (
+            <a href="/login" class="text-body hover:text-ink transition-colors border border-hairline rounded px-3 py-1 bg-canvas hover:bg-canvas-soft transition-all ml-2 text-xs font-semibold">
+              Sign In
+            </a>
+          )}
+        </nav>
+      </div>
+    </header>
+
+    <!-- Breadcrumbs Section -->
+    {breadcrumbs && breadcrumbs.length > 0 && (
+      <div class="bg-canvas border-b border-hairline py-2">
+        <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-mute font-mono">
+            <a href="/" class="hover:text-ink transition-colors">home</a>
+            {breadcrumbs.map((crumb, idx) => (
+              <>
+                <span>/</span>
+                {crumb.url && idx < breadcrumbs.length - 1 ? (
+                  <a href={crumb.url} class="hover:text-ink transition-colors">{crumb.name.toLowerCase()}</a>
+                ) : (
+                  <span class="text-body font-normal">{crumb.name.toLowerCase()}</span>
+                )}
+              </>
+            ))}
+          </nav>
+        </div>
+      </div>
+    )}
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+      <slot />
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-canvas border-t border-hairline mt-auto">
+      <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 md:py-16 grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Last Sem</span>
+          <ul class="space-y-2.5 text-sm text-body">
+            <li><a href="/" class="hover:text-ink transition-colors">Home</a></li>
+            <li><a href="/search" class="hover:text-ink transition-colors">Search Study Material</a></li>
+            <li><a href="/about" class="hover:text-ink transition-colors">About Us</a></li>
+            <li><a href="/contact" class="hover:text-ink transition-colors">Contact Support</a></li>
+          </ul>
+        </div>
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Resources</span>
+          <ul class="space-y-2.5 text-sm text-body">
+            <li><a href="/search?type=Notes" class="hover:text-ink transition-colors">Lecture Notes</a></li>
+            <li><a href="/search?type=Previous Year Papers" class="hover:text-ink transition-colors">Previous Year Papers</a></li>
+            <li><a href="/search?type=Assignments" class="hover:text-ink transition-colors">Assignments</a></li>
+            <li><a href="/search?type=Syllabus" class="hover:text-ink transition-colors">Syllabus</a></li>
+          </ul>
+        </div>
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Legal</span>
+          <ul class="space-y-2.5 text-sm text-body">
+            <li><a href="/privacy-policy" class="hover:text-ink transition-colors">Privacy Policy</a></li>
+            <li><a href="/terms-and-conditions" class="hover:text-ink transition-colors">Terms of Service</a></li>
+          </ul>
+        </div>
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Administration</span>
+          <ul class="space-y-2.5 text-sm text-body">
+            <li><a href="/admin/login" class="hover:text-ink transition-colors font-medium">Admin Sign In</a></li>
+            <li><a href="/admin/dashboard" class="hover:text-ink transition-colors font-medium">Dashboard</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-hairline py-6 bg-canvas-soft-2">
+        <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-mute font-mono">
+          <span>&copy; {new Date().getFullYear()} Last Sem. All university study resources.</span>
+          <span>Find lecture notes, previous year papers & study material.</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Interactive Theme Script -->
+    <script is:inline>
+      window.toggleTheme = function() {
+        try {
+          var isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+      };
+    </script>
+  </body>
+</html>

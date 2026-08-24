@@ -1,0 +1,140 @@
+---
+import Layout from "../../../../layouts/Layout.astro";
+import { getDb } from "../../../../db/client";
+
+const { university: univSlug, course: courseSlug, semester: semesterSlug } = Astro.params;
+const db = getDb(Astro.locals);
+
+let university: any = null;
+let course: any = null;
+let semester: any = null;
+let subjects: any[] = [];
+let resources: any[] = [];
+
+if (db) {
+  try {
+    university = await db.prepare("SELECT * FROM universities WHERE slug = ?").bind(univSlug).first<any>();
+    if (university) {
+      course = await db.prepare("SELECT * FROM courses WHERE university_id = ? AND slug = ?")
+        .bind(university.id, courseSlug)
+        .first<any>();
+
+      if (course) {
+        semester = await db.prepare("SELECT * FROM semesters WHERE course_id = ? AND slug = ?")
+          .bind(course.id, semesterSlug)
+          .first<any>();
+
+        if (semester) {
+          const { results: subRes } = await db.prepare("SELECT * FROM subjects WHERE semester_id = ? ORDER BY name ASC")
+            .bind(semester.id)
+            .all<any>();
+          subjects = subRes || [];
+
+          const { results: rRes } = await db.prepare(`
+            SELECT r.title, r.slug as resourceSlug, r.type, s.name as subjectName, s.slug as subjectSlug
+            FROM resources r
+            JOIN subjects s ON r.subject_id = s.id
+            WHERE s.semester_id = ? AND r.is_published = 1
+            ORDER BY r.created_at DESC
+          `).bind(semester.id).all<any>();
+          resources = rRes || [];
+        }
+      }
+    }
+  } catch (e) {
+    console.error("Semester fetch error:", e);
+  }
+}
+
+if (!university || !course || !semester) {
+  return Astro.redirect("/404");
+}
+
+const breadcrumbs = [
+  { name: university.name, url: `/university/${university.slug}` },
+  { name: course.name, url: `/university/${university.slug}/${course.slug}` },
+  { name: semester.name }
+];
+---
+
+<Layout 
+  title={`${semester.name} (${course.name}) Notes - ${university.name} | Last Sem`} 
+  description={`Find subjects and study materials for ${semester.name} of ${course.name} at ${university.name} on Last Sem.`}
+  breadcrumbs={breadcrumbs}
+>
+  <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
+    <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
+      <span class="font-mono text-xs text-mute uppercase tracking-wider block mb-1">
+        {university.name} &bull; {course.name}
+      </span>
+      <h1 class="text-3xl font-bold tracking-tight text-ink">{semester.name} Curriculum</h1>
+    </div>
+  </div>
+
+  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- Subjects (5 cols) -->
+    <div class="lg:col-span-5">
+      <div class="mb-6">
+        <h2 class="text-xl font-bold text-ink">Subjects</h2>
+        <p class="text-xs text-mute mt-1">Subjects taught in this semester.</p>
+      </div>
+
+      {subjects.length === 0 ? (
+        <div class="bg-canvas border border-hairline rounded-lg p-6 text-sm text-body">
+          No subjects added for this semester yet.
+        </div>
+      ) : (
+        <div class="space-y-3">
+          {subjects.map(sub => (
+            <a 
+              href={`/university/${university.slug}/${course.slug}/${semester.slug}/${sub.slug}`} 
+              class="group block bg-canvas border border-hairline rounded-lg p-4 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
+            >
+              <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors mb-1">
+                {sub.name}
+              </h3>
+              <p class="text-xs text-body line-clamp-2">{sub.description}</p>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <!-- Materials (7 cols) -->
+    <div class="lg:col-span-7">
+      <div class="mb-6">
+        <h2 class="text-xl font-bold text-ink">All Semester Resources</h2>
+        <p class="text-xs text-mute mt-1">Lecture notes, question papers, and study material.</p>
+      </div>
+
+      {resources.length === 0 ? (
+        <div class="bg-canvas border border-hairline rounded-lg p-8 text-center text-body text-sm">
+          No resources uploaded for this semester yet.
+        </div>
+      ) : (
+        <div class="space-y-3">
+          {resources.map(res => (
+            <a 
+              href={`/resource/${res.resourceSlug}`} 
+              class="group block bg-canvas border border-hairline rounded-lg p-5 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
+            >
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="bg-canvas-soft border border-hairline px-2 py-0.5 rounded text-[10px] text-body uppercase font-mono">
+                  {res.type}
+                </span>
+                <span class="text-xs text-mute font-mono">
+                  {res.subjectName}
+                </span>
+              </div>
+              <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors leading-snug">
+                {res.title}
+              </h3>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+
+  </div>
+</Layout>

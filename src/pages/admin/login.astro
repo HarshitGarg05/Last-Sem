@@ -1,0 +1,130 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getDb } from "../../db/client";
+
+const url = new URL(Astro.request.url);
+const returnToRaw = url.searchParams.get("returnTo") || "/admin/dashboard";
+
+function cleanReturnTo(path: string): string {
+  if (path.startsWith("/admin")) return path;
+  return "/admin/dashboard";
+}
+
+const returnTo = cleanReturnTo(returnToRaw);
+
+// If user is already logged in as admin, redirect directly
+if (Astro.locals.user?.isAdmin) {
+  return Astro.redirect(returnTo);
+}
+
+let errorMessage = "";
+
+if (Astro.request.method === "POST") {
+  const db = getDb(Astro.locals);
+  if (!db) {
+    errorMessage = "Database service currently unavailable. Please try again later.";
+  } else {
+    try {
+      const formData = await Astro.request.formData();
+      const email = (formData.get("email") as string || "").trim().toLowerCase();
+
+      if (!email) {
+        errorMessage = "Please enter an administrator email address.";
+      } else {
+        // Query admins table in D1
+        const adminRecord = await db.prepare("SELECT * FROM admins WHERE email = ?").bind(email).first<{
+          id: string;
+          email: string;
+          created_at: number;
+        }>();
+
+        if (!adminRecord) {
+          errorMessage = "Access denied: Provided email address is not registered as an administrator.";
+        } else {
+          // Valid Admin: Get or create User record in D1
+          const userId = `admin-user-${btoa(email).replace(/[^a-zA-Z0-9]/g, "").substring(0, 16)}`;
+          const now = Date.now();
+
+          await db.prepare(`
+            INSERT INTO users (id, provider, provider_user_id, name, email, avatar_url, created_at, updated_at)
+            VALUES (?, 'admin', ?, 'Administrator', ?, null, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET email=excluded.email, updated_at=excluded.updated_at
+          `).bind(userId, adminRecord.id, email, now, now).run();
+
+          // Create Session in D1
+          const sessionId = `sess-${crypto.randomUUID()}`;
+          const expiresAt = now + 1000 * 60 * 60 * 24 * 7; // 7 days
+
+          await db.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)")
+            .bind(sessionId, userId, expiresAt)
+            .run();
+
+          // Set Cookie
+          Astro.cookies.set("session_id", sessionId, {
+            path: "/",
+            httpOnly: true,
+            secure: true,
+            sameSite: "lax",
+            expires: new Date(expiresAt)
+          });
+
+          return Astro.redirect(returnTo);
+        }
+      }
+    } catch (e: any) {
+      console.error("Admin login processing failure:", e);
+      errorMessage = "An unexpected error occurred during admin authentication.";
+    }
+  }
+}
+---
+
+<Layout title="Admin Sign In | Last Sem" description="Administrator portal login for Last Sem study resources platform.">
+  <div class="mesh-gradient-bg min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12">
+    <div class="max-w-[420px] w-full bg-canvas rounded-lg border border-hairline p-8 shadow-lvl3">
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-canvas-soft border border-hairline mb-3 text-link">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-semibold tracking-tight text-ink mb-1">Admin Portal</h1>
+        <p class="text-xs text-body">Sign in to manage universities, courses, and resources.</p>
+      </div>
+
+      <!-- Errors -->
+      {errorMessage && (
+        <div class="bg-error-soft border border-error/20 rounded p-3 mb-6 text-xs text-error-deep font-mono">
+          {errorMessage}
+        </div>
+      )}
+
+      <!-- Admin Login Form -->
+      <form method="POST" class="space-y-4">
+        <div>
+          <label for="email" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-1.5 font-medium">Admin Email</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            required 
+            placeholder="admin@example.com" 
+            class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
+          />
+        </div>
+
+        <button 
+          type="submit" 
+          class="w-full bg-primary hover:bg-ink text-on-primary text-sm font-semibold py-2.5 px-4 rounded-full transition-all cursor-pointer shadow-lvl2 text-center"
+        >
+          Sign In to Admin Dashboard
+        </button>
+      </form>
+
+      <div class="mt-6 border-t border-hairline pt-4 text-[11px] text-mute text-center font-mono">
+        Default admin email: <code class="bg-canvas-soft-2 px-1 py-0.5 rounded text-ink">admin@example.com</code>
+      </div>
+    </div>
+  </div>
+</Layout>

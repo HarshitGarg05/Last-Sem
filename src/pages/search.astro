@@ -1,0 +1,172 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getUniversities, searchResources } from "../db/queries";
+
+const url = new URL(Astro.request.url);
+const query = (url.searchParams.get("q") || "").trim();
+const filterType = url.searchParams.get("type") || "";
+const filterUniv = url.searchParams.get("university") || "";
+
+const allUniversities = await getUniversities(Astro.locals);
+const results = await searchResources(
+  { query, type: filterType, universitySlug: filterUniv },
+  Astro.locals
+);
+let error = "";
+
+const resourceTypes = [
+  "Notes",
+  "Previous Year Papers",
+  "Assignments",
+  "Syllabus",
+  "Study Material",
+  "Lab Material",
+  "Books / References",
+  "Other"
+];
+---
+
+<Layout title="Search Study Material & Notes | Last Sem" description="Find notes, previous year question papers, assignments, and exam reference material. Filter by university or category.">
+  <div class="border-b border-hairline bg-canvas py-8">
+    <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
+      <h1 class="text-2xl font-bold tracking-tight text-ink mb-1">Search Resources</h1>
+      <p class="text-xs text-mute font-mono">Find materials by subject, university, or resource type</p>
+    </div>
+  </div>
+
+  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Filters sidebar (3 cols) -->
+      <form method="GET" action="/search" class="lg:col-span-3 space-y-6">
+        <!-- Search bar input -->
+        <div>
+          <label for="q" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-2 font-medium">Search Keyword</label>
+          <div class="relative flex items-center">
+            <input 
+              type="text" 
+              id="q" 
+              name="q" 
+              value={query}
+              placeholder="e.g. DBMS, operating systems" 
+              class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
+            />
+          </div>
+        </div>
+
+        <!-- Resource Type Filter -->
+        <div>
+          <label for="type" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-2 font-medium">Resource Type</label>
+          <select 
+            id="type" 
+            name="type" 
+            class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1 cursor-pointer"
+          >
+            <option value="">All Resource Types</option>
+            {resourceTypes.map(t => (
+              <option value={t} selected={t === filterType}>{t}</option>
+            ))}
+          </select>
+        </div>
+
+        <!-- University Filter -->
+        <div>
+          <label for="university" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-2 font-medium">University</label>
+          <select 
+            id="university" 
+            name="university" 
+            class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1 cursor-pointer"
+          >
+            <option value="">All Universities</option>
+            {allUniversities.map(u => (
+              <option value={u.slug} selected={u.slug === filterUniv}>{u.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-2 pt-2">
+          <button 
+            type="submit" 
+            class="flex-1 bg-primary hover:bg-ink text-on-primary text-xs font-semibold py-2.5 px-4 rounded-full cursor-pointer transition-colors shadow-lvl2 text-center"
+          >
+            Apply Filters
+          </button>
+          
+          {(query || filterType || filterUniv) && (
+            <a 
+              href="/search" 
+              class="bg-canvas border border-hairline hover:border-hairline-strong text-body text-xs font-medium py-2.5 px-4 rounded-full transition-colors text-center"
+            >
+              Reset
+            </a>
+          )}
+        </div>
+      </form>
+
+      <!-- Results area (9 cols) -->
+      <div class="lg:col-span-9">
+        <!-- Results stats -->
+        <div class="flex justify-between items-center pb-4 mb-6 border-b border-hairline text-xs font-mono text-mute">
+          <span>
+            {results.length} result{results.length === 1 ? '' : 's'} found
+            {query && <span> for &ldquo;<strong class="text-ink font-sans font-medium">{query}</strong>&rdquo;</span>}
+          </span>
+          {(filterType || filterUniv) && (
+            <div class="flex gap-1.5 items-center">
+              {filterType && <span class="bg-canvas-soft border border-hairline px-2 py-0.5 rounded text-[10px] uppercase text-body">{filterType}</span>}
+              {filterUniv && <span class="bg-canvas-soft border border-hairline px-2 py-0.5 rounded text-[10px] uppercase text-body">{filterUniv}</span>}
+            </div>
+          )}
+        </div>
+
+        <!-- Error display -->
+        {error && (
+          <div class="bg-error-soft border border-error/20 rounded p-4 mb-6 text-sm text-error-deep font-mono">
+            {error}
+          </div>
+        )}
+
+        <!-- Results list -->
+        {results.length === 0 ? (
+          <div class="bg-canvas border border-hairline rounded-lg p-12 text-center">
+            <h2 class="text-lg font-bold text-ink mb-2">No matching study resources found</h2>
+            <p class="text-sm text-body max-w-[400px] mx-auto mb-6">
+              Try adjusting your keywords, changing resource type, or clearing your filters to see more results.
+            </p>
+            <a href="/search" class="inline-block bg-primary text-on-primary text-xs font-semibold px-5 py-2.5 rounded-full shadow-lvl2">
+              Clear All Filters
+            </a>
+          </div>
+        ) : (
+          <div class="space-y-4">
+            {results.map(res => (
+              <a 
+                href={`/resource/${res.resourceSlug}`} 
+                class="group block bg-canvas border border-hairline rounded-lg p-6 hover:border-hairline-strong hover:shadow-lvl3 transition-all"
+              >
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-2">
+                  <div>
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="bg-canvas-soft border border-hairline px-2.5 py-0.5 rounded text-[10px] text-body uppercase font-mono">
+                        {res.type}
+                      </span>
+                      <span class="text-xs text-mute font-mono">{res.universityName}</span>
+                    </div>
+                    <h2 class="font-semibold text-lg text-ink group-hover:text-link transition-colors leading-snug mb-1">
+                      {res.title}
+                    </h2>
+                  </div>
+                  <span class="text-xs text-mute font-mono whitespace-nowrap self-start">
+                    {res.subjectName}
+                  </span>
+                </div>
+                <p class="text-xs md:text-sm text-body line-clamp-2">{res.description}</p>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</Layout>

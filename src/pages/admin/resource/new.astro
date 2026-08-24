@@ -1,0 +1,228 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { getDb, getBucket } from "../../../db/client";
+
+const db = getDb(Astro.locals);
+const bucket = getBucket(Astro.locals);
+
+let errorMessage = "";
+let subjects: any[] = [];
+
+if (db) {
+  try {
+    const { results } = await db.prepare(`
+      SELECT sub.id, sub.name, s.name as semesterName, c.name as courseName, u.name as universityName 
+      FROM subjects sub
+      JOIN semesters s ON sub.semester_id = s.id
+      JOIN courses c ON s.course_id = c.id
+      JOIN universities u ON c.university_id = u.id
+      ORDER BY u.name ASC, c.name ASC, s.name ASC, sub.name ASC
+    `).all<any>();
+    subjects = results || [];
+  } catch (e) {
+    console.error("Failed to load subjects:", e);
+  }
+} else {
+  errorMessage = "Database service connection unavailable.";
+}
+
+function slugify(text: string): string {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w\-]+/g, "")
+    .replace(/\-\-+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
+}
+
+if (Astro.request.method === "POST" && db) {
+  try {
+    const formData = await Astro.request.formData();
+    const title = (formData.get("title") as string || "").trim();
+    const description = (formData.get("description") as string || "").trim();
+    const subjectId = parseInt(formData.get("subject_id") as string);
+    const type = formData.get("type") as string;
+    const isPublished = formData.get("is_published") === "on" ? 1 : 0;
+    const file = formData.get("file") as File;
+
+    if (!title || !description || !subjectId || !type) {
+      errorMessage = "All fields except file are strictly required.";
+    } else if (!file || file.size === 0) {
+      errorMessage = "You must select a valid file to upload.";
+    } else {
+      let slug = slugify(title);
+      
+      // Ensure slug uniqueness
+      const existing = await db.prepare("SELECT 1 FROM resources WHERE slug = ?").bind(slug).first();
+      if (existing) {
+        slug = `${slug}-${Date.now().toString().substring(8)}`;
+      }
+
+      const now = Date.now();
+      
+      // Upload file to storage
+      let objectKey = `resources/${crypto.randomUUID()}-${slugify(file.name.split('.')[0])}.${file.name.split('.').pop()}`;
+      
+      if (bucket) {
+        try {
+          await bucket.put(objectKey, file.stream(), {
+            httpMetadata: {
+              contentType: file.type || "application/octet-stream"
+            }
+          });
+        } catch (r2Err) {
+          console.error("Storage upload error, using fallback key:", r2Err);
+          objectKey = `fallback_uploads/${file.name}`;
+        }
+      } else {
+        objectKey = `fallback_uploads/${file.name}`;
+      }
+
+      // Insert resource metadata into D1
+      await db.prepare(`
+        INSERT INTO resources (subject_id, title, slug, description, type, is_published, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(subjectId, title, slug, description, type, isPublished, now, now).run();
+
+      const resourceRow = await db.prepare("SELECT id FROM resources WHERE slug = ?").bind(slug).first<{ id: number }>();
+      if (!resourceRow) {
+        throw new Error("Failed to retrieve created resource record.");
+      }
+
+      // Insert file metadata into D1
+      await db.prepare(`
+        INSERT INTO resource_files (resource_id, file_name, file_type, file_size, r2_object_key, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `).bind(resourceRow.id, file.name, file.type, file.size, objectKey, now).run();
+
+      return Astro.redirect("/admin/dashboard");
+    }
+  } catch (e: any) {
+    console.error("Resource creation failed:", e);
+    errorMessage = e.message || "Failed to create resource.";
+  }
+}
+
+const resourceTypes = [
+  "Notes",
+  "Previous Year Papers",
+  "Assignments",
+  "Syllabus",
+  "Study Material",
+  "Lab Material",
+  "Books / References",
+  "Other"
+];
+---
+
+<Layout title="Upload Resource | Last Sem" description="Upload study materials, notes, or previous year papers to Last Sem.">
+  <div class="border-b border-hairline bg-canvas py-8">
+    <div class="max-w-[800px] w-full mx-auto px-4">
+      <a href="/admin/dashboard" class="text-xs text-mute hover:text-ink font-mono">&larr; Back to Dashboard</a>
+      <h1 class="text-2xl font-bold tracking-tight text-ink mt-2">Upload Resource</h1>
+      <p class="text-xs text-mute font-mono">Upload academic materials and study notes</p>
+    </div>
+  </div>
+
+  <div class="max-w-[800px] w-full mx-auto px-4 py-8">
+    
+    {errorMessage && (
+      <div class="bg-error-soft border border-error/20 text-error-deep rounded p-4 text-xs font-mono mb-6">
+        ⚠️ {errorMessage}
+      </div>
+    )}
+
+    <form method="POST" enctype="multipart/form-data" class="bg-canvas border border-hairline rounded-lg p-6 md:p-8 shadow-lvl2 space-y-6">
+      
+      <!-- Title -->
+      <div>
+        <label for="title" class="block font-mono text-[10px] uppercase tracking-wider text-mute mb-1.5 font-semibold">Resource Title</label>
+        <input 
+          type="text" 
+          id="title" 
+          name="title" 
+          required 
+          placeholder="e.g. DBMS Normalization and Relational Algebra Notes" 
+          class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong"
+        />
+      </div>
+
+      <!-- Subject selection -->
+      <div>
+        <label for="subject_id" class="block font-mono text-[10px] uppercase tracking-wider text-mute mb-1.5 font-semibold">Subject Mapping</label>
+        <select 
+          id="subject_id" 
+          name="subject_id" 
+          required 
+          class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong cursor-pointer"
+        >
+          <option value="">-- Select Subject --</option>
+          {subjects.map(s => (
+            <option value={s.id}>
+              {s.universityName} &rsaquo; {s.courseName} &rsaquo; {s.semesterName} &rsaquo; {s.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <!-- Resource Type & Status -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <label for="type" class="block font-mono text-[10px] uppercase tracking-wider text-mute mb-1.5 font-semibold">Category Type</label>
+          <select 
+            id="type" 
+            name="type" 
+            required 
+            class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong cursor-pointer"
+          >
+            {resourceTypes.map(t => <option value={t}>{t}</option>)}
+          </select>
+        </div>
+
+        <div class="flex items-center pt-5">
+          <label class="flex items-center gap-2 cursor-pointer select-none text-sm text-ink">
+            <input type="checkbox" name="is_published" class="rounded border-hairline text-primary focus:ring-0" checked />
+            <span>Publish immediately</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label for="description" class="block font-mono text-[10px] uppercase tracking-wider text-mute mb-1.5 font-semibold">Description</label>
+        <textarea 
+          id="description" 
+          name="description" 
+          required 
+          rows="4" 
+          placeholder="Summarize the topics covered in this resource to help students find it." 
+          class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong"
+        ></textarea>
+      </div>
+
+      <!-- File upload -->
+      <div>
+        <label for="file" class="block font-mono text-[10px] uppercase tracking-wider text-mute mb-1.5 font-semibold">Attach File (PDF, DOCX, etc.)</label>
+        <input 
+          type="file" 
+          id="file" 
+          name="file" 
+          required 
+          class="w-full border border-hairline rounded text-xs px-3 py-2.5 bg-canvas-soft text-ink focus:outline-none cursor-pointer"
+        />
+        <span class="text-[10px] text-mute mt-1 block">Maximum file upload size is 25MB.</span>
+      </div>
+
+      <button 
+        type="submit" 
+        class="w-full bg-primary hover:bg-ink text-on-primary text-sm font-semibold py-2.5 rounded-full cursor-pointer shadow-lvl2 transition-colors text-center"
+      >
+        Publish Resource
+      </button>
+
+    </form>
+  </div>
+</Layout>

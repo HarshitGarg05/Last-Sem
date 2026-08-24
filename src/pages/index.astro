@@ -1,0 +1,241 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getUniversities, getRecentResources, getPopularSubjects } from "../db/queries";
+
+const universities = await getUniversities(Astro.locals);
+const recentResources = await getRecentResources(5, Astro.locals);
+const popularSubjects = await getPopularSubjects(6, Astro.locals);
+
+// Student FAQ data
+const faqs = [
+  {
+    q: "How do I find notes for my university?",
+    a: "Select your university from the catalog below or type your university/subject name directly into the search bar."
+  },
+  {
+    q: "Can I find previous year exam question papers?",
+    a: "Yes. Browse to your course and semester, or filter your search by 'Previous Year Papers' to view past exam papers."
+  },
+  {
+    q: "Is study material organized by semester?",
+    a: "Yes. All study materials, notes, assignments, and syllabus guides are organized by university, course/branch, semester, and subject."
+  },
+  {
+    q: "Are downloads free?",
+    a: "Yes, all materials uploaded to Last Sem are free to access and download. Sign in with Google or GitHub to authorize file downloads."
+  }
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map(faq => ({
+    "@type": "Question",
+    "name": faq.q,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": faq.a
+    }
+  }))
+};
+
+const mainSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Last Sem",
+  "url": Astro.url.origin,
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": `${Astro.url.origin}/search?q={search_term_string}`,
+    "query-input": "required name=search_term_string"
+  }
+};
+
+const combinedSchema = {
+  "@graph": [mainSchema, faqSchema]
+};
+---
+
+<Layout 
+  title="Last Sem | University Notes, Question Papers & Study Material" 
+  description="Find lecture notes, previous year question papers, assignments, syllabus, and study material for your university, course, semester, and subjects."
+  schema={combinedSchema}
+>
+  <!-- Hero Section -->
+  <section class="mesh-gradient-bg border-b border-hairline py-16 md:py-24 relative overflow-hidden">
+    <div class="max-w-[850px] mx-auto px-4 text-center relative z-10">
+      <h1 class="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight text-ink mb-6 leading-tight">
+        Find study resources for your university.
+      </h1>
+      <p class="text-base md:text-lg text-body mb-8 max-w-[650px] mx-auto leading-relaxed">
+        Access lecture notes, previous year question papers, assignments, syllabus, and lab material organized by course, semester, and subject.
+      </p>
+
+      <!-- Global Search Form -->
+      <form action="/search" method="GET" class="max-w-[600px] mx-auto flex items-center gap-2 p-1.5 bg-canvas border border-hairline rounded-full shadow-lvl3 hover:shadow-lvl4 transition-all">
+        <div class="flex-grow flex items-center pl-3">
+          <svg class="w-5 h-5 text-mute mr-2.5 shrink-0" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 17C13.4183 17 17 13.4183 17 9C17 4.58172 13.4183 1 9 1C4.58172 1 1 4.58172 1 9C1 13.4183 4.58172 17 9 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 19L14.65 14.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input 
+            type="text" 
+            name="q" 
+            placeholder="Search notes, DBMS papers, operating systems..." 
+            class="w-full bg-transparent border-0 text-sm text-ink focus:outline-none placeholder:text-mute"
+            required
+          />
+        </div>
+        <button 
+          type="submit" 
+          class="bg-primary hover:bg-ink text-on-primary text-xs font-semibold px-6 py-3 rounded-full cursor-pointer transition-colors shadow-lvl2 shrink-0"
+        >
+          Search
+        </button>
+      </form>
+
+      <!-- Resource Types Quick Tags -->
+      <div class="mt-6 flex flex-wrap justify-center items-center gap-2 text-xs font-mono text-mute">
+        <span class="text-body font-sans font-medium">Quick find:</span>
+        <a href="/search?type=Notes" class="px-2.5 py-1 bg-canvas border border-hairline rounded-full hover:border-hairline-strong hover:text-ink transition-all">Lecture Notes</a>
+        <a href="/search?type=Previous Year Papers" class="px-2.5 py-1 bg-canvas border border-hairline rounded-full hover:border-hairline-strong hover:text-ink transition-all">Previous Year Papers</a>
+        <a href="/search?type=Assignments" class="px-2.5 py-1 bg-canvas border border-hairline rounded-full hover:border-hairline-strong hover:text-ink transition-all">Assignments</a>
+        <a href="/search?type=Syllabus" class="px-2.5 py-1 bg-canvas border border-hairline rounded-full hover:border-hairline-strong hover:text-ink transition-all">Syllabus</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Universities Grid -->
+  <section class="py-14 md:py-20 border-b border-hairline bg-canvas">
+    <div class="max-w-[1400px] mx-auto px-4 md:px-6">
+      <div class="mb-8 flex justify-between items-end">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-1">Universities</span>
+          <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-ink">Browse by University</h2>
+        </div>
+      </div>
+
+      {universities.length === 0 ? (
+        <div class="bg-canvas-soft border border-hairline rounded-lg p-12 text-center text-body">
+          No universities available yet.
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {universities.map(univ => (
+            <a 
+              href={`/university/${univ.slug}`} 
+              class="group block bg-canvas border border-hairline rounded-lg p-6 hover:border-hairline-strong hover:shadow-lvl3 transition-all duration-200"
+            >
+              <div class="flex items-start gap-4">
+                {univ.logo_url && (
+                  <img src={univ.logo_url} alt={univ.name} class="w-12 h-12 rounded object-cover border border-hairline bg-canvas-soft shrink-0" />
+                )}
+                <div>
+                  <h3 class="font-semibold text-lg text-ink group-hover:text-link transition-colors mb-1">{univ.name}</h3>
+                  <p class="text-sm text-body line-clamp-2">{univ.description}</p>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Recent & Popular Grid -->
+  <section class="py-14 md:py-20 border-b border-hairline">
+    <div class="max-w-[1400px] mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Recent Additions (7 cols) -->
+      <div class="lg:col-span-7">
+        <div class="mb-6">
+          <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-1">Recent uploads</span>
+          <h2 class="text-xl md:text-2xl font-bold tracking-tight text-ink">Recently Added Materials</h2>
+        </div>
+
+        {recentResources.length === 0 ? (
+          <div class="bg-canvas border border-hairline rounded-lg p-6 text-sm text-body">
+            No resources uploaded recently.
+          </div>
+        ) : (
+          <div class="space-y-3">
+            {recentResources.map(res => (
+              <a 
+                href={`/resource/${res.resourceSlug}`} 
+                class="group block bg-canvas border border-hairline rounded-lg p-5 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
+              >
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1.5">
+                      <span class="bg-canvas-soft border border-hairline px-2 py-0.5 rounded text-[10px] text-body uppercase font-mono">
+                        {res.type}
+                      </span>
+                      <span class="text-xs text-mute font-mono">
+                        {res.universityName}
+                      </span>
+                    </div>
+                    <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors">
+                      {res.title}
+                    </h3>
+                  </div>
+                  <span class="text-xs text-mute font-mono whitespace-nowrap">
+                    {res.subjectName}
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <!-- Popular Subjects (5 cols) -->
+      <div class="lg:col-span-5">
+        <div class="mb-6">
+          <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-1">Curriculum</span>
+          <h2 class="text-xl md:text-2xl font-bold tracking-tight text-ink">Popular Subjects</h2>
+        </div>
+
+        {popularSubjects.length === 0 ? (
+          <div class="bg-canvas border border-hairline rounded-lg p-6 text-sm text-body">
+            No subjects added yet.
+          </div>
+        ) : (
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {popularSubjects.map(sub => (
+              <a 
+                href={`/university/${sub.universitySlug}/${sub.courseSlug}/${sub.semesterSlug}/${sub.slug}`}
+                class="group block bg-canvas border border-hairline rounded-lg p-4 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
+              >
+                <h3 class="font-medium text-sm text-ink group-hover:text-link transition-colors mb-1">
+                  {sub.name}
+                </h3>
+                <span class="text-xs text-mute font-mono block">
+                  {sub.resource_count} resource{sub.resource_count === 1 ? '' : 's'}
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="py-14 md:py-20 bg-canvas">
+    <div class="max-w-[900px] mx-auto px-4 md:px-6">
+      <div class="text-center mb-10">
+        <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-1">Student help</span>
+        <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-ink">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="space-y-4">
+        {faqs.map(faq => (
+          <div class="bg-canvas-soft border border-hairline rounded-lg p-6">
+            <h3 class="font-semibold text-base text-ink mb-2">{faq.q}</h3>
+            <p class="text-sm text-body leading-relaxed">{faq.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

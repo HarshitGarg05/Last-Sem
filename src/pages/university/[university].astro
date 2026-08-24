@@ -1,0 +1,129 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getDb } from "../../db/client";
+
+const { university: univSlug } = Astro.params;
+const db = getDb(Astro.locals);
+
+let university: any = null;
+let courses: any[] = [];
+let recents: any[] = [];
+
+if (db) {
+  try {
+    university = await db.prepare("SELECT * FROM universities WHERE slug = ?").bind(univSlug).first<any>();
+    if (university) {
+      const { results: cRes } = await db.prepare("SELECT * FROM courses WHERE university_id = ? ORDER BY name ASC")
+        .bind(university.id)
+        .all<any>();
+      courses = cRes || [];
+
+      const { results: rRes } = await db.prepare(`
+        SELECT r.title, r.slug as resourceSlug, r.type, s.name as subjectName
+        FROM resources r
+        JOIN subjects s ON r.subject_id = s.id
+        JOIN semesters sem ON s.semester_id = sem.id
+        JOIN courses c ON sem.course_id = c.id
+        WHERE c.university_id = ? AND r.is_published = 1
+        ORDER BY r.created_at DESC
+        LIMIT 5
+      `).bind(university.id).all<any>();
+      recents = rRes || [];
+    }
+  } catch (e) {
+    console.error("University fetch error:", e);
+  }
+}
+
+if (!university) {
+  return Astro.redirect("/404");
+}
+
+const breadcrumbs = [
+  { name: university.name }
+];
+---
+
+<Layout 
+  title={`${university.name} Notes & Study Material | Last Sem`} 
+  description={`Browse courses, semesters, and subjects at ${university.name}. Find lecture notes, previous year question papers, and assignments.`}
+  breadcrumbs={breadcrumbs}
+>
+  <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
+    <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center gap-6 justify-between">
+      <div class="flex items-start gap-4">
+        {university.logo_url && (
+          <img src={university.logo_url} alt={university.name} class="w-16 h-16 rounded object-cover border border-hairline bg-canvas shrink-0 shadow-lvl1" />
+        )}
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-1">University</span>
+          <h1 class="text-3xl font-bold tracking-tight text-ink mb-2">{university.name}</h1>
+          <p class="text-sm md:text-base text-body max-w-[600px]">{university.description}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Courses (8 cols) -->
+    <div class="lg:col-span-8">
+      <div class="mb-6">
+        <h2 class="text-xl font-bold text-ink">Available Courses</h2>
+        <p class="text-xs text-mute mt-1">Select a course to view semester-wise study material.</p>
+      </div>
+
+      {courses.length === 0 ? (
+        <div class="bg-canvas border border-hairline rounded-lg p-8 text-center text-body">
+          No courses have been added under this university yet.
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {courses.map(course => (
+            <a 
+              href={`/university/${university.slug}/${course.slug}`} 
+              class="group block bg-canvas border border-hairline rounded-lg p-5 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
+            >
+              <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors mb-1">
+                {course.name}
+              </h3>
+              <p class="text-xs text-body line-clamp-2">{course.description}</p>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <!-- Recent Uploads Sidebar (4 cols) -->
+    <div class="lg:col-span-4">
+      <div class="mb-6">
+        <h2 class="text-xl font-bold text-ink">Recent Additions</h2>
+        <p class="text-xs text-mute mt-1">Latest study resources for this university.</p>
+      </div>
+
+      {recents.length === 0 ? (
+        <div class="bg-canvas border border-hairline rounded-lg p-6 text-sm text-body">
+          No resources uploaded yet.
+        </div>
+      ) : (
+        <div class="space-y-3">
+          {recents.map(res => (
+            <a 
+              href={`/resource/${res.resourceSlug}`} 
+              class="group block bg-canvas border border-hairline rounded-lg p-4 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
+            >
+              <span class="bg-canvas-soft border border-hairline px-2 py-0.5 rounded text-[9px] text-body uppercase font-mono mb-1 inline-block">
+                {res.type}
+              </span>
+              <h3 class="font-medium text-sm text-ink group-hover:text-link transition-colors leading-snug">
+                {res.title}
+              </h3>
+              <span class="text-xs text-mute font-mono block mt-1">
+                {res.subjectName}
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</Layout>

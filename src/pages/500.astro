@@ -1,0 +1,17 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="500 - Server Error | Last Sem" description="An unexpected error occurred. Please try again later.">
+  <div class="mesh-gradient-bg min-h-[calc(100vh-64px-180px)] flex flex-col items-center justify-center px-4 py-16 text-center">
+    <span class="font-mono text-xs uppercase tracking-wider text-error-deep mb-2 font-semibold bg-error-soft/40 px-2.5 py-1 border border-error-soft rounded">Error 500</span>
+    <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-ink mb-4 font-sans">An unexpected error occurred</h1>
+    <p class="text-sm text-body mb-8 max-w-[400px]">The system encountered an error processing your request. Please try reloading the page.</p>
+
+    <div class="flex gap-4 items-center">
+      <a href="/" class="text-sm font-semibold text-link hover:text-link-deep transition-colors">&larr; Return to Homepage</a>
+      <span class="text-mute font-mono">|</span>
+      <a href="/contact" class="text-sm font-semibold text-link hover:text-link-deep transition-colors">Contact Support</a>
+    </div>
+  </div>
+</Layout>

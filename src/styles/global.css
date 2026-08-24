@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --canvas: #ffffff;
+    --canvas-soft: #fafafa;
+    --canvas-soft-2: #f5f5f5;
+    --ink: #171717;
+    --primary: #171717;
+    --on-primary: #ffffff;
+    --body: #4d4d4d;
+    --mute: #888888;
+    --hairline: #ebebeb;
+    --hairline-strong: #a1a1a1;
+    --link: #0070f3;
+    --link-deep: #0761d1;
+    --link-bg-soft: #d3e5ff;
+    --error: #ee0000;
+    --error-soft: #f7d4d6;
+    --error-deep: #c50000;
+    --success: #0070f3;
+    --warning: #f5a623;
+  }
+
+  html.dark {
+    --canvas: #0a0a0a;
+    --canvas-soft: #121212;
+    --canvas-soft-2: #1c1c1c;
+    --ink: #ededed;
+    --primary: #ededed;
+    --on-primary: #0a0a0a;
+    --body: #a1a1a1;
+    --mute: #707070;
+    --hairline: #262626;
+    --hairline-strong: #404040;
+    --link: #3291ff;
+    --link-deep: #0070f3;
+    --link-bg-soft: #00254d;
+    --error: #ff4444;
+    --error-soft: #3d0000;
+    --error-deep: #ff6666;
+    --success: #3291ff;
+    --warning: #f5a623;
+  }
+
+  /* Form & Input contrast fixes */
+  input, select, textarea {
+    background-color: var(--canvas);
+    color: var(--ink);
+    border-color: var(--hairline);
+  }
+  
+  input::placeholder, textarea::placeholder {
+    color: var(--mute);
+    opacity: 1;
+  }
+
+  select option {
+    background-color: var(--canvas);
+    color: var(--ink);
+  }
+}
+
+@theme {
+  --color-canvas: var(--canvas);
+  --color-canvas-soft: var(--canvas-soft);
+  --color-canvas-soft-2: var(--canvas-soft-2);
+  --color-ink: var(--ink);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-body: var(--body);
+  --color-mute: var(--mute);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-link: var(--link);
+  --color-link-deep: var(--link-deep);
+  --color-link-bg-soft: var(--link-bg-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-error-deep: var(--error-deep);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --font-sans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+}
+
+body {
+  background-color: var(--canvas-soft);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* Custom shadow utilities matching Level 1 to Level 5 of DESIGN.md */
+.shadow-lvl1 {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+html.dark .shadow-lvl1 {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.shadow-lvl2 {
+  box-shadow: 0px 1px 1px rgba(0, 0, 0, 0.02), 0px 2px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+html.dark .shadow-lvl2 {
+  box-shadow: 0px 1px 1px rgba(0, 0, 0, 0.2), 0px 2px 4px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.shadow-lvl3 {
+  box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.04), 0px 8px 8px -8px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+html.dark .shadow-lvl3 {
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.3), 0px 8px 12px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.shadow-lvl4 {
+  box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.04), 0px 8px 16px -4px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+html.dark .shadow-lvl4 {
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.3), 0px 12px 20px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.shadow-lvl5 {
+  box-shadow: 0px 1px 1px rgba(0, 0, 0, 0.02), 0px 8px 16px -4px rgba(0, 0, 0, 0.04), 0px 24px 32px -8px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+html.dark .shadow-lvl5 {
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.4), 0px 12px 24px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* Accent mesh gradient styling */
+.mesh-gradient-bg {
+  background: radial-gradient(at 27% 37%, hsla(190, 80%, 75%, 0.25) 0px, transparent 50%),
+              radial-gradient(at 97% 21%, hsla(240, 80%, 75%, 0.25) 0px, transparent 50%),
+              radial-gradient(at 52% 99%, hsla(330, 80%, 75%, 0.25) 0px, transparent 50%),
+              radial-gradient(at 10% 29%, hsla(30, 80%, 75%, 0.2) 0px, transparent 50%);
+  background-color: var(--canvas);
+}
+
+html.dark .mesh-gradient-bg {
+  background: radial-gradient(at 27% 37%, hsla(190, 80%, 30%, 0.25) 0px, transparent 50%),
+              radial-gradient(at 97% 21%, hsla(240, 80%, 30%, 0.25) 0px, transparent 50%),
+              radial-gradient(at 52% 99%, hsla(330, 80%, 30%, 0.25) 0px, transparent 50%),
+              radial-gradient(at 10% 29%, hsla(30, 80%, 30%, 0.2) 0px, transparent 50%);
+  background-color: var(--canvas);
+}
