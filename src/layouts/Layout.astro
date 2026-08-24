@@ -127,9 +127,14 @@ const { user } = Astro.locals;
                   Admin Panel
                 </a>
               )}
-              <div class="flex items-center gap-2">
+              <a href="/profile" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                 {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt={user.name} class="w-7 h-7 rounded-full border border-hairline object-cover shadow-lvl1" />
+                  <img 
+                    src={user.avatarUrl} 
+                    alt={user.name} 
+                    class="w-7 h-7 rounded-full border border-hairline object-cover shadow-lvl1" 
+                    onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=' + encodeURIComponent(this.alt) + '&background=6366f1&color=fff&size=64';"
+                  />
                 ) : (
                   <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-violet-600 via-indigo-500 to-cyan-400 text-white border border-hairline flex items-center justify-center font-bold text-xs shadow-lvl1">
                     <svg class="w-4 h-4 opacity-90" fill="currentColor" viewBox="0 0 24 24">
@@ -138,7 +143,7 @@ const { user } = Astro.locals;
                   </div>
                 )}
                 <span class="text-body hidden md:inline-block max-w-[100px] truncate text-xs font-semibold">{user.name}</span>
-              </div>
+              </a>
               <form action="/api/auth/logout" method="POST" class="inline">
                 <button type="submit" class="text-mute hover:text-ink transition-colors text-xs py-1 px-2 border border-hairline rounded bg-canvas cursor-pointer hover:bg-canvas-soft">
                   Sign Out

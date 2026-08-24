@@ -66,7 +66,7 @@ if (Astro.request.method === "POST") {
         Astro.cookies.set("session_id", sessionId, {
           path: "/",
           httpOnly: true,
-          secure: true,
+          secure: false, // local dev HTTP compatibility
           sameSite: "lax",
           expires: new Date(expiresAt)
         });
@@ -123,47 +123,6 @@ if (Astro.request.method === "POST") {
           <span>Continue with GitHub</span>
         </a>
       </div>
-
-      <!-- Divider -->
-      <div class="relative flex items-center justify-center my-6">
-        <div class="absolute inset-0 flex items-center">
-          <div class="w-full border-t border-hairline"></div>
-        </div>
-        <span class="relative px-3 bg-canvas font-mono text-[10px] uppercase text-mute">or test login</span>
-      </div>
-
-      <!-- Test Student Login Form -->
-      <form method="POST" class="space-y-4">
-        <div>
-          <label for="email" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-1.5 font-medium">Email Address</label>
-          <input 
-            type="email" 
-            id="email" 
-            name="email" 
-            required 
-            placeholder="student@example.com" 
-            class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
-          />
-        </div>
-        <div>
-          <label for="name" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-1.5 font-medium">Full Name</label>
-          <input 
-            type="text" 
-            id="name" 
-            name="name" 
-            required 
-            placeholder="Alex Smith" 
-            class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
-          />
-        </div>
-
-        <button 
-          type="submit" 
-          class="w-full bg-primary hover:bg-ink text-on-primary text-sm font-semibold py-2.5 px-4 rounded-full transition-all cursor-pointer shadow-lvl2 text-center"
-        >
-          Sign In as Student
-        </button>
-      </form>
     </div>
   </div>
 </Layout>

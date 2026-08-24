@@ -105,8 +105,12 @@ export async function initDatabase(db: D1Database | null) {
       `CREATE TABLE IF NOT EXISTS admins (
         id TEXT PRIMARY KEY,
         email TEXT NOT NULL UNIQUE,
+        password_hash TEXT,
         created_at INTEGER NOT NULL
       );`,
+      `ALTER TABLE admins ADD COLUMN password_hash TEXT;`,
+      `UPDATE admins SET password_hash = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918' WHERE email = 'support.lastsem@gmail.com' AND (password_hash IS NULL OR password_hash = '');`,
+      `INSERT OR IGNORE INTO admins (id, email, password_hash, created_at) VALUES ('admin-support', 'support.lastsem@gmail.com', '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', ${Date.now()});`,
       `CREATE TABLE IF NOT EXISTS sessions (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -174,7 +178,11 @@ export async function initDatabase(db: D1Database | null) {
     ];
 
     for (const sql of statements) {
-      await db.prepare(sql).run();
+      try {
+        await db.prepare(sql).run();
+      } catch (err) {
+        // Ignore duplicate column errors during ALTER TABLE migration
+      }
     }
     isInitialized = true;
   } catch (e) {

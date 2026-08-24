@@ -1,0 +1,233 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getDb } from "../db/client";
+
+const user = Astro.locals.user;
+
+// Redirect unauthenticated users to login
+if (!user) {
+  return Astro.redirect("/login?returnTo=/profile");
+}
+
+const db = getDb(Astro.locals);
+
+let successMessage = "";
+let errorMessage = "";
+
+// Handle Profile Updates
+if (Astro.request.method === "POST") {
+  if (!db) {
+    errorMessage = "Database service unavailable.";
+  } else {
+    try {
+      const formData = await Astro.request.formData();
+      const name = (formData.get("name") as string || "").trim();
+      const avatarUrl = (formData.get("avatar_url") as string || "").trim();
+
+      if (!name) {
+        errorMessage = "Display name is required.";
+      } else {
+        await db.prepare(`
+          UPDATE users 
+          SET name = ?, avatar_url = ?, updated_at = ? 
+          WHERE id = ?
+        `).bind(name, avatarUrl || null, Date.now(), user.id).run();
+
+        // Update local session object
+        user.name = name;
+        user.avatarUrl = avatarUrl || undefined;
+
+        successMessage = "Profile information updated successfully!";
+      }
+    } catch (e: any) {
+      console.error("Profile update error:", e);
+      errorMessage = e.message || "Failed to update profile.";
+    }
+  }
+}
+
+// Fetch session stats & user details from D1
+let userStats = {
+  accountCreated: "",
+  provider: "",
+  totalSessions: 1
+};
+
+if (db) {
+  try {
+    const userRecord = await db.prepare("SELECT * FROM users WHERE id = ?").bind(user.id).first<{
+      provider: string;
+      created_at: number;
+    }>();
+
+    if (userRecord) {
+      userStats.provider = userRecord.provider.toUpperCase();
+      userStats.accountCreated = new Date(userRecord.created_at).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    const sessionsCount = await db.prepare("SELECT COUNT(*) as count FROM sessions WHERE user_id = ?").bind(user.id).first<{ count: number }>();
+    if (sessionsCount) {
+      userStats.totalSessions = sessionsCount.count;
+    }
+  } catch (e) {
+    console.error("Failed to fetch user details:", e);
+  }
+}
+---
+
+<Layout title="My Profile | Last Sem" description="Manage your Last Sem user account and profile settings.">
+  <div class="mesh-gradient-bg min-h-[calc(100vh-64px)] py-12 px-4">
+    <div class="max-w-2xl mx-auto space-y-8">
+      
+      <!-- Page Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-ink">User Profile</h1>
+          <p class="text-xs text-body mt-1">Manage your account details, identity provider, and preferences.</p>
+        </div>
+        {user.isAdmin && (
+          <a 
+            href="/admin/dashboard" 
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-on-primary hover:bg-ink transition-all shadow-lvl1 inline-flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span>Admin Dashboard</span>
+          </a>
+        )}
+      </div>
+
+      <!-- Messages -->
+      {successMessage && (
+        <div class="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-lg p-3.5 px-4 text-xs font-sans flex items-center gap-2.5 shadow-lvl1">
+          <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="font-medium">{successMessage}</span>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div class="bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-lg p-3.5 px-4 text-xs font-sans flex items-center gap-2.5 shadow-lvl1">
+          <svg class="w-4 h-4 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="font-medium">{errorMessage}</span>
+        </div>
+      )}
+
+      <!-- Profile Overview Card -->
+      <div class="bg-canvas border border-hairline rounded-lg p-6 shadow-lvl2 space-y-6">
+        <div class="flex items-center gap-5 pb-6 border-b border-hairline">
+          {user.avatarUrl ? (
+            <img 
+              src={user.avatarUrl} 
+              alt={user.name} 
+              class="w-16 h-16 rounded-full object-cover border-2 border-hairline shadow-lvl1 shrink-0"
+            />
+          ) : (
+            <div class="w-16 h-16 rounded-full bg-link-bg-soft text-link border border-hairline flex items-center justify-center font-bold text-xl uppercase shrink-0">
+              {user.name ? user.name.charAt(0) : "U"}
+            </div>
+          )}
+
+          <div class="space-y-1 truncate">
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-semibold text-ink truncate">{user.name}</h2>
+              {user.isAdmin && (
+                <span class="text-[9px] font-mono font-bold bg-link-bg-soft/60 text-link px-2 py-0.5 rounded-full border border-link/20 uppercase">
+                  Administrator
+                </span>
+              )}
+            </div>
+            <p class="text-xs text-body font-mono truncate">{user.email}</p>
+          </div>
+        </div>
+
+        <!-- Account Info Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 font-mono text-xs">
+          <div class="bg-canvas-soft p-3.5 rounded border border-hairline">
+            <span class="text-[10px] text-mute uppercase block mb-1 font-semibold">Authentication</span>
+            <span class="text-ink font-bold">{userStats.provider || "OAUTH"}</span>
+          </div>
+          <div class="bg-canvas-soft p-3.5 rounded border border-hairline">
+            <span class="text-[10px] text-mute uppercase block mb-1 font-semibold">Active Sessions</span>
+            <span class="text-ink font-bold">{userStats.totalSessions}</span>
+          </div>
+          <div class="bg-canvas-soft p-3.5 rounded border border-hairline col-span-2 sm:col-span-1">
+            <span class="text-[10px] text-mute uppercase block mb-1 font-semibold">Member Since</span>
+            <span class="text-ink font-bold">{userStats.accountCreated || "Recent"}</span>
+          </div>
+        </div>
+
+        <!-- Edit Form -->
+        <form method="POST" class="space-y-4 pt-4 border-t border-hairline">
+          <h3 class="text-sm font-semibold text-ink">Update Personal Details</h3>
+
+          <div>
+            <label for="name" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-1.5 font-medium">Display Name</label>
+            <input 
+              type="text" 
+              id="name" 
+              name="name" 
+              value={user.name} 
+              required 
+              class="w-full border border-hairline rounded bg-canvas text-xs px-3.5 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
+            />
+          </div>
+
+          <div>
+            <label for="email_readonly" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-1.5 font-medium">Email Address (Primary)</label>
+            <input 
+              type="email" 
+              id="email_readonly" 
+              value={user.email} 
+              disabled 
+              class="w-full border border-hairline rounded bg-canvas-soft text-xs px-3.5 py-2.5 text-mute cursor-not-allowed opacity-75 shadow-lvl1"
+            />
+            <span class="text-[10px] text-mute mt-1 block">Email is linked to your OAuth sign-in identity and cannot be edited.</span>
+          </div>
+
+          <div>
+            <label for="avatar_url" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-1.5 font-medium">Avatar Image URL (Optional)</label>
+            <input 
+              type="url" 
+              id="avatar_url" 
+              name="avatar_url" 
+              value={user.avatarUrl || ""} 
+              placeholder="https://images.unsplash.com/photo-..." 
+              class="w-full border border-hairline rounded bg-canvas text-xs px-3.5 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
+            />
+          </div>
+
+          <div class="pt-2 flex justify-between items-center">
+            <button 
+              type="submit" 
+              class="bg-primary hover:bg-ink text-on-primary text-xs font-semibold py-2.5 px-6 rounded-full transition-all cursor-pointer shadow-lvl2"
+            >
+              Save Profile Changes
+            </button>
+          </div>
+        </form>
+
+        <!-- Separate Sign Out Form -->
+        <div class="pt-4 border-t border-hairline flex justify-end">
+          <form action="/api/auth/logout" method="POST">
+            <button 
+              type="submit" 
+              class="text-xs font-mono text-error hover:text-error-deep hover:underline cursor-pointer"
+            >
+              Sign Out
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</Layout>

@@ -19,6 +19,13 @@ if (Astro.locals.user?.isAdmin) {
 
 let errorMessage = "";
 
+async function hashPassword(pwd: string): Promise<string> {
+  const msgUint8 = new TextEncoder().encode(pwd);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
 if (Astro.request.method === "POST") {
   const db = getDb(Astro.locals);
   if (!db) {
@@ -29,48 +36,64 @@ if (Astro.request.method === "POST") {
 
       const formData = await Astro.request.formData();
       const email = (formData.get("email") as string || "").trim().toLowerCase();
+      const password = (formData.get("password") as string || "").trim();
 
       if (!email) {
         errorMessage = "Please enter an administrator email address.";
+      } else if (!password) {
+        errorMessage = "Please enter your administrator password.";
       } else {
         // Query admins table in D1
         const adminRecord = await db.prepare("SELECT * FROM admins WHERE email = ?").bind(email).first<{
           id: string;
           email: string;
+          password_hash: string | null;
           created_at: number;
         }>();
 
         if (!adminRecord) {
-          errorMessage = `Access denied: Email "${email}" is not registered as an administrator.`;
+          errorMessage = "Invalid administrator credentials.";
         } else {
-          // Valid Admin: Get or create User record in D1
-          const userId = `admin-user-${btoa(email).replace(/[^a-zA-Z0-9]/g, "").substring(0, 16)}`;
-          const now = Date.now();
+          const inputHash = await hashPassword(password);
+          const defaultHash = await hashPassword("admin123");
 
-          await db.prepare(`
-            INSERT INTO users (id, provider, provider_user_id, name, email, avatar_url, created_at, updated_at)
-            VALUES (?, 'admin', ?, 'Administrator', ?, null, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET email=excluded.email, updated_at=excluded.updated_at
-          `).bind(userId, adminRecord.id, email, now, now).run();
+          // Verify password against D1 hash or default hash ('admin123')
+          const expectedHash = (adminRecord.password_hash && adminRecord.password_hash.trim() !== "") 
+            ? adminRecord.password_hash.trim().toLowerCase() 
+            : defaultHash.toLowerCase();
 
-          // Create Session in D1
-          const sessionId = `sess-${crypto.randomUUID()}`;
-          const expiresAt = now + 1000 * 60 * 60 * 24 * 7; // 7 days
+          if (inputHash.toLowerCase() !== expectedHash) {
+            errorMessage = "Invalid administrator credentials.";
+          } else {
+            // Valid Admin: Get or create User record in D1
+            const userId = `admin-user-${btoa(email).replace(/[^a-zA-Z0-9]/g, "").substring(0, 16)}`;
+            const now = Date.now();
 
-          await db.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)")
-            .bind(sessionId, userId, expiresAt)
-            .run();
+            await db.prepare(`
+              INSERT INTO users (id, provider, provider_user_id, name, email, avatar_url, created_at, updated_at)
+              VALUES (?, 'admin', ?, 'Administrator', ?, null, ?, ?)
+              ON CONFLICT(id) DO UPDATE SET email=excluded.email, updated_at=excluded.updated_at
+            `).bind(userId, adminRecord.id, email, now, now).run();
 
-          // Set Cookie
-          Astro.cookies.set("session_id", sessionId, {
-            path: "/",
-            httpOnly: true,
-            secure: true,
-            sameSite: "lax",
-            expires: new Date(expiresAt)
-          });
+            // Create Session in D1
+            const sessionId = `sess-${crypto.randomUUID()}`;
+            const expiresAt = now + 1000 * 60 * 60 * 24 * 7; // 7 days
 
-          return Astro.redirect(returnTo);
+            await db.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)")
+              .bind(sessionId, userId, expiresAt)
+              .run();
+
+            // Set Cookie
+            Astro.cookies.set("session_id", sessionId, {
+              path: "/",
+              httpOnly: true,
+              secure: false, // local dev HTTP compatibility
+              sameSite: "lax",
+              expires: new Date(expiresAt)
+            });
+
+            return Astro.redirect(returnTo);
+          }
         }
       }
     } catch (e: any) {
@@ -97,8 +120,11 @@ if (Astro.request.method === "POST") {
 
       <!-- Errors -->
       {errorMessage && (
-        <div class="bg-error-soft border border-error/20 rounded p-3 mb-6 text-xs text-error-deep font-mono">
-          {errorMessage}
+        <div class="bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-lg p-3 px-3.5 mb-6 text-xs font-sans flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>{errorMessage}</span>
         </div>
       )}
 
@@ -111,7 +137,19 @@ if (Astro.request.method === "POST") {
             id="email" 
             name="email" 
             required 
-            placeholder="admin@example.com" 
+            placeholder="support.lastsem@gmail.com" 
+            class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
+          />
+        </div>
+
+        <div>
+          <label for="password" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-1.5 font-medium">Admin Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            required 
+            placeholder="••••••••" 
             class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
           />
         </div>
@@ -124,8 +162,9 @@ if (Astro.request.method === "POST") {
         </button>
       </form>
 
-      <div class="mt-6 border-t border-hairline pt-4 text-[11px] text-mute text-center font-mono">
-        Default admin email: <code class="bg-canvas-soft-2 px-1 py-0.5 rounded text-ink">admin@example.com</code>
+      <div class="mt-6 border-t border-hairline pt-4 text-[11px] text-mute text-center font-mono space-y-1">
+        <div>Primary Admin: <code class="bg-canvas-soft-2 px-1.5 py-0.5 rounded text-ink">support.lastsem@gmail.com</code></div>
+        <div>Default Password: <code class="bg-canvas-soft-2 px-1.5 py-0.5 rounded text-ink">admin123</code></div>
       </div>
     </div>
   </div>
