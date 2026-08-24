@@ -26,7 +26,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
-      exclude: ['@astrojs/cloudflare']
+      exclude: ['@astrojs/cloudflare', 'astro']
     },
     server: {
       watch: {

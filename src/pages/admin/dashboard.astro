@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import ImageCropper from "../../components/ImageCropper.astro";
 import { getDb, getBucket, saveR2Image } from "../../db/client";
+import { hashPassword } from "../../lib/crypto";
 
 const db = getDb(Astro.locals);
 
@@ -219,10 +220,7 @@ if (Astro.request.method === "POST") {
           } else if (!newPassword || newPassword.length < 6) {
             errorMessage = "Password must be at least 6 characters long.";
           } else {
-            const msgUint8 = new TextEncoder().encode(newPassword);
-            const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            const passwordHash = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+            const passwordHash = await hashPassword(newPassword);
 
             const adminId = `admin-${crypto.randomUUID()}`;
             await db.prepare("INSERT INTO admins (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)")
@@ -243,10 +241,7 @@ if (Astro.request.method === "POST") {
         } else if (!newPassword || newPassword.length < 6) {
           errorMessage = "New password must be at least 6 characters long.";
         } else {
-          const msgUint8 = new TextEncoder().encode(newPassword);
-          const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-          const hashArray = Array.from(new Uint8Array(hashBuffer));
-          const passwordHash = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+          const passwordHash = await hashPassword(newPassword);
 
           await db.prepare("UPDATE admins SET password_hash = ? WHERE id = ?").bind(passwordHash, adminId).run();
           successMessage = `Password updated successfully for administrator "${adminEmail}".`;

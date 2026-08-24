@@ -48,18 +48,20 @@ export async function hashPassword(password: string, iterations = DEFAULT_ITERAT
 }
 
 export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
-  if (!storedHash || !storedHash.startsWith("pbkdf2_sha256$")) {
-    return false;
-  }
+  if (!storedHash) return false;
+  const hashTrimmed = storedHash.trim();
 
-  const parts = storedHash.split("$");
+  // Strict PBKDF2-SHA256 verification only (pbkdf2_sha256$<iterations>$<saltHex>$<hashHex>)
+  if (!hashTrimmed.startsWith("pbkdf2_sha256$")) return false;
+
+  const parts = hashTrimmed.split("$");
   if (parts.length !== 4) return false;
 
   const iterations = parseInt(parts[1], 10);
   const saltHex = parts[2];
   const expectedHashHex = parts[3];
 
-  if (isNaN(iterations) || iterations <= 0 || !saltHex || !expectedHashHex) return false;
+  if (isNaN(iterations) || iterations <= 0 || iterations > DEFAULT_ITERATIONS || !saltHex || !expectedHashHex) return false;
 
   const salt = hexToBuf(saltHex);
   const enc = new TextEncoder();
@@ -84,15 +86,12 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   );
 
   const computedHashHex = bufToHex(derivedBits);
-
-  // Constant-time safe string comparison
   if (computedHashHex.length !== expectedHashHex.length) return false;
 
   let diff = 0;
   for (let i = 0; i < computedHashHex.length; i++) {
     diff |= computedHashHex.charCodeAt(i) ^ expectedHashHex.charCodeAt(i);
   }
-
   return diff === 0;
 }
 
