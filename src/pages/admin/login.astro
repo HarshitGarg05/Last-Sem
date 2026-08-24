@@ -33,11 +33,6 @@ if (Astro.request.method === "POST") {
       if (!email) {
         errorMessage = "Please enter an administrator email address.";
       } else {
-        // Ensure default root admin exists
-        if (email === "admin@example.com") {
-          await db.prepare("INSERT OR IGNORE INTO admins (id, email, created_at) VALUES ('admin-root', 'admin@example.com', 1700000000000)").run();
-        }
-
         // Query admins table in D1
         const adminRecord = await db.prepare("SELECT * FROM admins WHERE email = ?").bind(email).first<{
           id: string;

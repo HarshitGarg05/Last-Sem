@@ -47,6 +47,47 @@ export function getBucket(locals?: any): R2Bucket | null {
   return null;
 }
 
+export function getEnvVar(key: string, locals?: any): string | undefined {
+  let raw: any = undefined;
+
+  try {
+    if (env && (env as any)[key]) {
+      raw = (env as any)[key];
+    }
+  } catch (e) {}
+
+  if (!raw && locals) {
+    try {
+      raw =
+        (locals as any).cloudflare?.env?.[key] ||
+        (locals as any).env?.[key] ||
+        (locals as any).runtime?.env?.[key];
+    } catch (e) {}
+  }
+
+  if (!raw) {
+    try {
+      if (typeof process !== "undefined" && process.env?.[key]) {
+        raw = process.env[key];
+      }
+    } catch (e) {}
+  }
+
+  if (!raw) {
+    try {
+      if (import.meta && (import.meta as any).env?.[key]) {
+        raw = (import.meta as any).env[key];
+      }
+    } catch (e) {}
+  }
+
+  if (typeof raw === "string") {
+    return raw.trim().replace(/^["']|["']$/g, "");
+  }
+
+  return undefined;
+}
+
 export async function initDatabase(db: D1Database | null) {
   if (!db || isInitialized) return;
   try {
@@ -129,8 +170,7 @@ export async function initDatabase(db: D1Database | null) {
       `CREATE INDEX IF NOT EXISTS idx_semesters_course ON semesters(course_id);`,
       `CREATE INDEX IF NOT EXISTS idx_subjects_semester ON subjects(semester_id);`,
       `CREATE INDEX IF NOT EXISTS idx_resources_subject ON resources(subject_id);`,
-      `CREATE INDEX IF NOT EXISTS idx_resource_files_resource ON resource_files(resource_id);`,
-      `INSERT OR IGNORE INTO admins (id, email, created_at) VALUES ('admin-root', 'admin@example.com', 1700000000000);`
+      `CREATE INDEX IF NOT EXISTS idx_resource_files_resource ON resource_files(resource_id);`
     ];
 
     for (const sql of statements) {

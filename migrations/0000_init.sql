@@ -86,7 +86,3 @@ CREATE INDEX IF NOT EXISTS idx_semesters_course ON semesters(course_id);
 CREATE INDEX IF NOT EXISTS idx_subjects_semester ON subjects(semester_id);
 CREATE INDEX IF NOT EXISTS idx_resources_subject ON resources(subject_id);
 CREATE INDEX IF NOT EXISTS idx_resource_files_resource ON resource_files(resource_id);
-
--- Default root admin account
-INSERT OR IGNORE INTO admins (id, email, created_at) 
-VALUES ('admin-root', 'admin@example.com', 1700000000000);

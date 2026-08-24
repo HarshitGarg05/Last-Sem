@@ -2,7 +2,7 @@
 
 type ENV = {
   DB: D1Database;
-  MEDIA: R2Bucket;
+  BUCKET: R2Bucket;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GITHUB_CLIENT_ID?: string;

@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getDb } from "../../db/client";
+import { getDb } from "../../../db/client";
 
 export const POST: APIRoute = async ({ cookies, redirect, locals }) => {
   const db = getDb(locals);

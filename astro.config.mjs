@@ -6,12 +6,21 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
+  image: {
+    service: {
+      entrypoint: 'astro/assets/services/noop'
+    }
+  },
   adapter: cloudflare({
     platformProxy: {
       enabled: true,
       persist: true
     }
   }),
+  server: {
+    host: '0.0.0.0',
+    port: 4321
+  },
   vite: {
     plugins: [tailwindcss()],
     server: {

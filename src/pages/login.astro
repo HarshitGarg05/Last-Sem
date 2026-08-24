@@ -16,6 +16,10 @@ function cleanReturnTo(path: string): string {
 const returnTo = cleanReturnTo(returnToRaw);
 
 let errorMessage = "";
+const errorParam = url.searchParams.get("error");
+if (errorParam) {
+  errorMessage = errorParam;
+}
 
 // Handle Test Developer Login POST
 if (Astro.request.method === "POST") {
@@ -97,7 +101,7 @@ if (Astro.request.method === "POST") {
       <!-- Social Logins -->
       <div class="space-y-3 mb-6">
         <a 
-          href={`/api/auth/callback?provider=google&returnTo=${encodeURIComponent(returnTo)}`} 
+          href={`/api/auth/google/login?returnTo=${encodeURIComponent(returnTo)}`} 
           class="w-full flex items-center justify-center gap-2 border border-hairline rounded-full py-2.5 px-4 bg-canvas hover:bg-canvas-soft text-sm text-ink font-medium cursor-pointer transition-all hover:shadow-lvl2"
         >
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -110,7 +114,7 @@ if (Astro.request.method === "POST") {
         </a>
 
         <a 
-          href={`/api/auth/callback?provider=github&returnTo=${encodeURIComponent(returnTo)}`} 
+          href={`/api/auth/github/login?returnTo=${encodeURIComponent(returnTo)}`} 
           class="w-full flex items-center justify-center gap-2 border border-hairline rounded-full py-2.5 px-4 bg-canvas hover:bg-canvas-soft text-sm text-ink font-medium cursor-pointer transition-all hover:shadow-lvl2"
         >
           <svg class="w-4 h-4 shrink-0 text-ink" viewBox="0 0 24 24" fill="currentColor">
