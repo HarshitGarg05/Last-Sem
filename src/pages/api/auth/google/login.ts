@@ -34,7 +34,8 @@ export const GET: APIRoute = async ({ request, redirect, cookies, locals }) => {
     maxAge: 600
   });
 
-  const redirectUri = "http://127.0.0.1:4321/api/auth/google/callback";
+  const origin = new URL(request.url).origin;
+  const redirectUri = `${origin}/api/auth/google/callback`;
   const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authUrl.searchParams.set("client_id", clientId);
   authUrl.searchParams.set("redirect_uri", redirectUri);

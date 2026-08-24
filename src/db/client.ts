@@ -27,20 +27,14 @@ export function getBucket(locals?: any): R2Bucket | null {
     if (env && (env as any).BUCKET) {
       return (env as any).BUCKET as R2Bucket;
     }
-    if (env && (env as any).MEDIA) {
-      return (env as any).MEDIA as R2Bucket;
-    }
   } catch (e) {}
 
   if (locals) {
     try {
       const bucket =
         (locals as any).cloudflare?.env?.BUCKET ||
-        (locals as any).cloudflare?.env?.MEDIA ||
         (locals as any).env?.BUCKET ||
-        (locals as any).env?.MEDIA ||
-        (locals as any).runtime?.env?.BUCKET ||
-        (locals as any).runtime?.env?.MEDIA;
+        (locals as any).runtime?.env?.BUCKET;
       if (bucket) return bucket as R2Bucket;
     } catch (e) {}
   }
@@ -88,6 +82,57 @@ export function getEnvVar(key: string, locals?: any): string | undefined {
   return undefined;
 }
 
+export async function saveR2Image(
+  input: string | null | undefined,
+  folder: string,
+  entityId: string | number,
+  bucket: R2Bucket | null
+): Promise<string | null> {
+  if (!input) return null;
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  // If user entered a direct HTTP/HTTPS URL, return it as-is
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
+  }
+
+  // If already an R2 image route path, retain it
+  if (trimmed.startsWith("/api/images/")) {
+    return trimmed;
+  }
+
+  // If Base64 string from cropper/uploader, convert and upload to R2
+  if (trimmed.startsWith("data:image/") && bucket) {
+    try {
+      const parts = trimmed.split(";base64,");
+      const mimeMatch = parts[0].match(/data:(image\/\w+)/);
+      const mimeType = mimeMatch ? mimeMatch[1] : "image/webp";
+      const ext = mimeType.split("/")[1] || "webp";
+      const base64Data = parts[1];
+
+      const binaryStr = atob(base64Data);
+      const len = binaryStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      const r2Key = `${folder}/${entityId}/image.${ext}`;
+      await bucket.put(r2Key, bytes.buffer, {
+        httpMetadata: { contentType: mimeType }
+      });
+
+      return `/api/images/${r2Key}`;
+    } catch (e) {
+      console.error("Failed to store image to R2:", e);
+      return null;
+    }
+  }
+
+  return trimmed;
+}
+
 export async function initDatabase(db: D1Database | null) {
   if (!db || isInitialized) return;
   try {
@@ -108,9 +153,6 @@ export async function initDatabase(db: D1Database | null) {
         password_hash TEXT,
         created_at INTEGER NOT NULL
       );`,
-      `ALTER TABLE admins ADD COLUMN password_hash TEXT;`,
-      `UPDATE admins SET password_hash = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918' WHERE email = 'support.lastsem@gmail.com' AND (password_hash IS NULL OR password_hash = '');`,
-      `INSERT OR IGNORE INTO admins (id, email, password_hash, created_at) VALUES ('admin-support', 'support.lastsem@gmail.com', '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', ${Date.now()});`,
       `CREATE TABLE IF NOT EXISTS sessions (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

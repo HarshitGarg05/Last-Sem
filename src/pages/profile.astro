@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ImageCropper from "../components/ImageCropper.astro";
-import { getDb } from "../db/client";
+import { getDb, getBucket, saveR2Image } from "../db/client";
 
 const user = Astro.locals.user;
 
@@ -23,20 +23,23 @@ if (Astro.request.method === "POST") {
     try {
       const formData = await Astro.request.formData();
       const name = (formData.get("name") as string || "").trim();
-      const avatarUrl = (formData.get("avatar_url") as string || "").trim();
+      const rawAvatar = (formData.get("avatar_url") as string || "").trim();
+      const bucket = getBucket(Astro.locals);
 
       if (!name) {
         errorMessage = "Display name is required.";
       } else {
+        const finalAvatarUrl = await saveR2Image(rawAvatar, "avatars", user.id, bucket);
+
         await db.prepare(`
           UPDATE users 
           SET name = ?, avatar_url = ?, updated_at = ? 
           WHERE id = ?
-        `).bind(name, avatarUrl || null, Date.now(), user.id).run();
+        `).bind(name, finalAvatarUrl || null, Date.now(), user.id).run();
 
         // Update local session object
         user.name = name;
-        user.avatarUrl = avatarUrl || undefined;
+        user.avatarUrl = finalAvatarUrl || undefined;
 
         successMessage = "Profile information updated successfully!";
       }

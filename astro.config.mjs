@@ -6,12 +6,14 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
+  session: false,
   image: {
     service: {
       entrypoint: 'astro/assets/services/noop'
     }
   },
   adapter: cloudflare({
+    imageService: 'passthrough',
     platformProxy: {
       enabled: true,
       persist: true

@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getDb, initDatabase } from "../../db/client";
+import { verifyPassword } from "../../lib/crypto";
 
 const url = new URL(Astro.request.url);
 const returnToRaw = url.searchParams.get("returnTo") || "/admin/dashboard";
@@ -19,12 +20,7 @@ if (Astro.locals.user?.isAdmin) {
 
 let errorMessage = "";
 
-async function hashPassword(pwd: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(pwd);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-}
+
 
 if (Astro.request.method === "POST") {
   const db = getDb(Astro.locals);
@@ -51,18 +47,11 @@ if (Astro.request.method === "POST") {
           created_at: number;
         }>();
 
-        if (!adminRecord) {
+        if (!adminRecord || !adminRecord.password_hash || adminRecord.password_hash.trim() === "") {
           errorMessage = "Invalid administrator credentials.";
         } else {
-          const inputHash = await hashPassword(password);
-          const defaultHash = await hashPassword("admin123");
-
-          // Verify password against D1 hash or default hash ('admin123')
-          const expectedHash = (adminRecord.password_hash && adminRecord.password_hash.trim() !== "") 
-            ? adminRecord.password_hash.trim().toLowerCase() 
-            : defaultHash.toLowerCase();
-
-          if (inputHash.toLowerCase() !== expectedHash) {
+          const isValid = await verifyPassword(password, adminRecord.password_hash.trim());
+          if (!isValid) {
             errorMessage = "Invalid administrator credentials.";
           } else {
             // Valid Admin: Get or create User record in D1
@@ -161,11 +150,6 @@ if (Astro.request.method === "POST") {
           Sign In to Admin Dashboard
         </button>
       </form>
-
-      <div class="mt-6 border-t border-hairline pt-4 text-[11px] text-mute text-center font-mono space-y-1">
-        <div>Primary Admin: <code class="bg-canvas-soft-2 px-1.5 py-0.5 rounded text-ink">support.lastsem@gmail.com</code></div>
-        <div>Default Password: <code class="bg-canvas-soft-2 px-1.5 py-0.5 rounded text-ink">admin123</code></div>
-      </div>
     </div>
   </div>
 </Layout>

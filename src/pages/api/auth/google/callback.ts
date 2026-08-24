@@ -39,7 +39,8 @@ export const GET: APIRoute = async ({ request, redirect, cookies, locals }) => {
   }
 
   try {
-    const redirectUri = "http://127.0.0.1:4321/api/auth/google/callback";
+    const origin = new URL(request.url).origin;
+    const redirectUri = `${origin}/api/auth/google/callback`;
 
     // 1. Exchange authorization code for tokens
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {

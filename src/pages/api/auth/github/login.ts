@@ -34,7 +34,8 @@ export const GET: APIRoute = async ({ request, redirect, cookies, locals }) => {
     maxAge: 600
   });
 
-  const redirectUri = "http://127.0.0.1:4321/api/auth/github/callback";
+  const origin = new URL(request.url).origin;
+  const redirectUri = `${origin}/api/auth/github/callback`;
   const authUrl = new URL("https://github.com/login/oauth/authorize");
   authUrl.searchParams.set("client_id", clientId);
   authUrl.searchParams.set("redirect_uri", redirectUri);

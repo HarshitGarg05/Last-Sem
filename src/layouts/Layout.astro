@@ -116,11 +116,11 @@ const { user } = Astro.locals;
             class="w-8 h-8 rounded-full border border-hairline bg-canvas flex items-center justify-center p-0 text-body hover:text-ink hover:border-hairline-strong transition-all cursor-pointer shadow-lvl1 shrink-0 overflow-hidden ml-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link"
           >
             <!-- Sun icon (shows in light mode) -->
-            <svg id="theme-sun-icon" class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: block;">
+            <svg class="theme-sun-icon w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
             </svg>
             <!-- Moon icon (shows in dark mode) -->
-            <svg id="theme-moon-icon" class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
+            <svg class="theme-moon-icon w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
             </svg>
           </button>
@@ -169,12 +169,14 @@ const { user } = Astro.locals;
             type="button" 
             aria-label="Toggle dark mode"
             onclick="window.toggleTheme()" 
-            class="w-8 h-8 rounded-full border border-hairline bg-canvas flex items-center justify-center text-body hover:text-ink transition-all cursor-pointer shadow-lvl1"
+            class="w-8 h-8 rounded-full border border-hairline bg-canvas flex items-center justify-center p-0 text-body hover:text-ink hover:border-hairline-strong transition-all cursor-pointer shadow-lvl1 shrink-0 overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-link"
           >
-            <svg class="w-4 h-4 text-amber-500 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Sun icon (shows in light mode) -->
+            <svg class="theme-sun-icon w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
             </svg>
-            <svg class="w-4 h-4 text-blue-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Moon icon (shows in dark mode) -->
+            <svg class="theme-moon-icon w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
             </svg>
           </button>
@@ -315,10 +317,10 @@ const { user } = Astro.locals;
       (function() {
         function syncIcons() {
           var isDark = document.documentElement.classList.contains('dark');
-          var sun = document.getElementById('theme-sun-icon');
-          var moon = document.getElementById('theme-moon-icon');
-          if (sun) sun.style.display = isDark ? 'none' : 'block';
-          if (moon) moon.style.display = isDark ? 'block' : 'none';
+          var suns = document.querySelectorAll('.theme-sun-icon');
+          var moons = document.querySelectorAll('.theme-moon-icon');
+          suns.forEach(function(el) { el.style.display = isDark ? 'none' : 'block'; });
+          moons.forEach(function(el) { el.style.display = isDark ? 'block' : 'none'; });
         }
 
         window.toggleTheme = function() {

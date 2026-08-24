@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import ImageCropper from "../../components/ImageCropper.astro";
-import { getDb } from "../../db/client";
+import { getDb, getBucket, saveR2Image } from "../../db/client";
 
 const db = getDb(Astro.locals);
 
@@ -32,18 +32,22 @@ if (Astro.request.method === "POST") {
       const formData = await Astro.request.formData();
       const action = formData.get("action") as string;
 
+      const bucket = getBucket(Astro.locals);
+
       if (action === "add-university") {
         const name = (formData.get("name") as string || "").trim();
         const description = (formData.get("description") as string || "").trim();
-        const logoUrl = (formData.get("logo_url") as string || "").trim();
+        const rawLogo = (formData.get("logo_url") as string || "").trim();
 
         if (!name || !description) {
           errorMessage = "University Name and Description are required.";
         } else {
           const slug = slugify(name);
+          const finalLogoUrl = await saveR2Image(rawLogo, "universities", slug, bucket);
+
           await db.prepare(
             "INSERT INTO universities (name, slug, description, logo_url, created_at) VALUES (?, ?, ?, ?, ?)"
-          ).bind(name, slug, description, logoUrl || null, Date.now()).run();
+          ).bind(name, slug, description, finalLogoUrl || null, Date.now()).run();
           successMessage = `University "${name}" created successfully.`;
         }
       }
@@ -52,15 +56,17 @@ if (Astro.request.method === "POST") {
         const id = parseInt(formData.get("university_id") as string);
         const name = (formData.get("name") as string || "").trim();
         const description = (formData.get("description") as string || "").trim();
-        const logoUrl = (formData.get("logo_url") as string || "").trim();
+        const rawLogo = (formData.get("logo_url") as string || "").trim();
 
         if (!id || !name || !description) {
           errorMessage = "University ID, Name and Description are required.";
         } else {
           const slug = slugify(name);
+          const finalLogoUrl = await saveR2Image(rawLogo, "universities", slug || id.toString(), bucket);
+
           await db.prepare(
             "UPDATE universities SET name = ?, slug = ?, description = ?, logo_url = ? WHERE id = ?"
-          ).bind(name, slug, description, logoUrl || null, id).run();
+          ).bind(name, slug, description, finalLogoUrl || null, id).run();
           successMessage = `University "${name}" updated successfully.`;
         }
       }
