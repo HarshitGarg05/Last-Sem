@@ -88,19 +88,24 @@ const { user } = Astro.locals;
     <header class="sticky top-0 z-40 w-full h-[64px] bg-canvas/80 backdrop-blur-md border-b border-hairline flex items-center">
       <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex justify-between items-center">
         <!-- Logo -->
-        <a href="/" class="flex items-center gap-2 font-sans font-semibold tracking-tight text-lg text-ink">
-          <svg class="w-5 h-5 text-link" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <a 
+          href="/" 
+          class="flex items-center gap-2 font-sans font-semibold tracking-tight text-lg text-ink hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2 rounded"
+          aria-label="Last Sem Homepage"
+        >
+          <svg class="w-5 h-5 text-link shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="currentColor"/>
             <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>Last Sem</span>
+          <span class="font-bold">Last Sem</span>
         </a>
 
-        <!-- Navigation Links -->
-        <nav class="flex items-center gap-3 text-sm font-medium">
-          <a href="/search" class="text-body hover:text-ink transition-colors px-2 py-1">Search</a>
-          <a href="/about" class="text-body hover:text-ink transition-colors px-2 py-1 hidden sm:inline-block">About</a>
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-2 text-sm font-medium">
+          <a href="/search" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">Search</a>
+          <a href="/search?type=Study+Material" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">Browse</a>
+          <a href="/about" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">About</a>
           
           <!-- Single Compact Theme Toggle Button -->
           <button 
@@ -108,7 +113,7 @@ const { user } = Astro.locals;
             type="button" 
             aria-label="Toggle dark mode"
             onclick="window.toggleTheme()" 
-            class="w-8 h-8 rounded-full border border-hairline bg-canvas flex items-center justify-center p-0 leading-none text-body hover:text-ink hover:border-hairline-strong transition-all cursor-pointer shadow-lvl1 shrink-0 overflow-hidden"
+            class="w-8 h-8 rounded-full border border-hairline bg-canvas flex items-center justify-center p-0 text-body hover:text-ink hover:border-hairline-strong transition-all cursor-pointer shadow-lvl1 shrink-0 overflow-hidden ml-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link"
           >
             <!-- Sun icon (shows in light mode) -->
             <svg id="theme-sun-icon" class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: block;">
@@ -123,11 +128,11 @@ const { user } = Astro.locals;
           {user ? (
             <div class="flex items-center gap-3 ml-2 border-l border-hairline pl-3">
               {user.isAdmin && (
-                <a href="/admin/dashboard" class="text-link hover:text-link-deep transition-colors px-2 py-1 font-semibold text-xs border border-link/20 bg-link-bg-soft/30 rounded-md">
+                <a href="/admin/dashboard" class="text-link hover:text-link-deep transition-colors px-2.5 py-1 font-semibold text-xs border border-link/20 bg-link-bg-soft/30 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-link">
                   Admin Panel
                 </a>
               )}
-              <a href="/profile" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <a href="/profile" class="flex items-center gap-2 hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-link rounded-full">
                 {user.avatarUrl ? (
                   <img 
                     src={user.avatarUrl} 
@@ -142,18 +147,82 @@ const { user } = Astro.locals;
                     </svg>
                   </div>
                 )}
-                <span class="text-body hidden md:inline-block max-w-[100px] truncate text-xs font-semibold">{user.name}</span>
+                <span class="text-body max-w-[100px] truncate text-xs font-semibold">{user.name}</span>
               </a>
               <form action="/api/auth/logout" method="POST" class="inline">
-                <button type="submit" class="text-mute hover:text-ink transition-colors text-xs py-1 px-2 border border-hairline rounded bg-canvas cursor-pointer hover:bg-canvas-soft">
+                <button type="submit" class="text-mute hover:text-ink transition-colors text-xs py-1 px-2.5 border border-hairline rounded-full bg-canvas cursor-pointer hover:bg-canvas-soft shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">
                   Sign Out
                 </button>
               </form>
             </div>
           ) : (
-            <a href="/login" class="text-body hover:text-ink transition-colors border border-hairline rounded px-3 py-1 bg-canvas hover:bg-canvas-soft transition-all ml-2 text-xs font-semibold">
+            <a href="/login" class="text-body hover:text-ink transition-colors border border-hairline rounded-full px-3.5 py-1 bg-canvas hover:bg-canvas-soft transition-all ml-2 text-xs font-semibold shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">
               Sign In
             </a>
+          )}
+        </nav>
+
+        <!-- Mobile Header Controls -->
+        <div class="flex items-center gap-2 md:hidden">
+          <!-- Compact Theme Toggle Button (Mobile) -->
+          <button 
+            type="button" 
+            aria-label="Toggle dark mode"
+            onclick="window.toggleTheme()" 
+            class="w-8 h-8 rounded-full border border-hairline bg-canvas flex items-center justify-center text-body hover:text-ink transition-all cursor-pointer shadow-lvl1"
+          >
+            <svg class="w-4 h-4 text-amber-500 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg class="w-4 h-4 text-blue-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+
+          <!-- Mobile Hamburger Toggle -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Open navigation menu"
+            class="w-8 h-8 rounded-md border border-hairline bg-canvas flex items-center justify-center text-body hover:text-ink transition-all cursor-pointer shadow-lvl1"
+            onclick="document.getElementById('mobile-menu-drawer').classList.toggle('hidden')"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu-drawer" class="hidden md:hidden fixed inset-x-0 top-[64px] bg-canvas border-b border-hairline shadow-lvl4 p-4 z-30 space-y-3">
+        <nav class="flex flex-col space-y-2 text-sm font-medium">
+          <a href="/search" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">Search</a>
+          <a href="/search?type=Study+Material" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">Browse</a>
+          <a href="/about" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">About</a>
+          
+          {user ? (
+            <div class="pt-2 border-t border-hairline space-y-2">
+              {user.isAdmin && (
+                <a href="/admin/dashboard" class="block text-link font-semibold px-3 py-2 rounded-md bg-link-bg-soft/30 border border-link/20">
+                  Admin Panel
+                </a>
+              )}
+              <a href="/profile" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-canvas-soft-2 text-body font-semibold">
+                <span class="truncate">{user.name} (Profile)</span>
+              </a>
+              <form action="/api/auth/logout" method="POST" class="w-full">
+                <button type="submit" class="w-full text-left text-error px-3 py-2 rounded-md hover:bg-error-soft/30 font-medium">
+                  Sign Out
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div class="pt-2 border-t border-hairline">
+              <a href="/login" class="block text-center bg-primary text-on-primary font-semibold py-2 px-4 rounded-full text-xs shadow-lvl2">
+                Sign In
+              </a>
+            </div>
           )}
         </nav>
       </div>
@@ -164,12 +233,12 @@ const { user } = Astro.locals;
       <div class="bg-canvas border-b border-hairline py-2">
         <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
           <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-mute font-mono">
-            <a href="/" class="hover:text-ink transition-colors">home</a>
+            <a href="/" class="hover:text-ink transition-colors focus:outline-none focus:underline">home</a>
             {breadcrumbs.map((crumb, idx) => (
               <>
                 <span>/</span>
                 {crumb.url && idx < breadcrumbs.length - 1 ? (
-                  <a href={crumb.url} class="hover:text-ink transition-colors">{crumb.name.toLowerCase()}</a>
+                  <a href={crumb.url} class="hover:text-ink transition-colors focus:outline-none focus:underline">{crumb.name.toLowerCase()}</a>
                 ) : (
                   <span class="text-body font-normal">{crumb.name.toLowerCase()}</span>
                 )}
@@ -191,33 +260,42 @@ const { user } = Astro.locals;
         <div>
           <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Last Sem</span>
           <ul class="space-y-2.5 text-sm text-body">
-            <li><a href="/" class="hover:text-ink transition-colors">Home</a></li>
-            <li><a href="/search" class="hover:text-ink transition-colors">Search Study Material</a></li>
-            <li><a href="/about" class="hover:text-ink transition-colors">About Us</a></li>
-            <li><a href="/contact" class="hover:text-ink transition-colors">Contact Support</a></li>
+            <li><a href="/" class="hover:text-ink transition-colors focus:outline-none focus:underline">Home</a></li>
+            <li><a href="/search" class="hover:text-ink transition-colors focus:outline-none focus:underline">Search Study Material</a></li>
+            <li><a href="/about" class="hover:text-ink transition-colors focus:outline-none focus:underline">About Us</a></li>
+            <li><a href="/contact" class="hover:text-ink transition-colors focus:outline-none focus:underline">Contact Us</a></li>
           </ul>
         </div>
         <div>
           <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Resources</span>
           <ul class="space-y-2.5 text-sm text-body">
-            <li><a href="/search?type=Notes" class="hover:text-ink transition-colors">Lecture Notes</a></li>
-            <li><a href="/search?type=Previous Year Papers" class="hover:text-ink transition-colors">Previous Year Papers</a></li>
-            <li><a href="/search?type=Assignments" class="hover:text-ink transition-colors">Assignments</a></li>
-            <li><a href="/search?type=Syllabus" class="hover:text-ink transition-colors">Syllabus</a></li>
+            <li><a href="/search?type=Notes" class="hover:text-ink transition-colors focus:outline-none focus:underline">Lecture Notes</a></li>
+            <li><a href="/search?type=Previous+Year+Papers" class="hover:text-ink transition-colors focus:outline-none focus:underline">Previous Year Papers</a></li>
+            <li><a href="/search?type=Assignments" class="hover:text-ink transition-colors focus:outline-none focus:underline">Assignments</a></li>
+            <li><a href="/search?type=Syllabus" class="hover:text-ink transition-colors focus:outline-none focus:underline">Syllabus</a></li>
           </ul>
         </div>
         <div>
           <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Legal</span>
           <ul class="space-y-2.5 text-sm text-body">
-            <li><a href="/privacy-policy" class="hover:text-ink transition-colors">Privacy Policy</a></li>
-            <li><a href="/terms-and-conditions" class="hover:text-ink transition-colors">Terms of Service</a></li>
+            <li><a href="/privacy-policy" class="hover:text-ink transition-colors focus:outline-none focus:underline">Privacy Policy</a></li>
+            <li><a href="/terms-and-conditions" class="hover:text-ink transition-colors focus:outline-none focus:underline">Terms of Service</a></li>
           </ul>
         </div>
         <div>
           <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Administration</span>
           <ul class="space-y-2.5 text-sm text-body">
-            <li><a href="/admin/login" class="hover:text-ink transition-colors font-medium">Admin Sign In</a></li>
-            <li><a href="/admin/dashboard" class="hover:text-ink transition-colors font-medium">Dashboard</a></li>
+            {user?.isAdmin ? (
+              <>
+                <li><a href="/admin/dashboard" class="hover:text-ink transition-colors font-medium text-link focus:outline-none focus:underline">Admin Dashboard</a></li>
+                <li><a href="/profile" class="hover:text-ink transition-colors focus:outline-none focus:underline">My Account</a></li>
+              </>
+            ) : (
+              <>
+                <li><a href="/admin/login" class="hover:text-ink transition-colors font-medium focus:outline-none focus:underline">Admin Sign In</a></li>
+                <li><a href="/login" class="hover:text-ink transition-colors focus:outline-none focus:underline">User Sign In</a></li>
+              </>
+            )}
           </ul>
         </div>
       </div>

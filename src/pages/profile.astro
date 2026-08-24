@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import ImageCropper from "../components/ImageCropper.astro";
 import { getDb } from "../db/client";
 
 const user = Astro.locals.user;
@@ -126,6 +127,7 @@ if (db) {
         <div class="flex items-center gap-5 pb-6 border-b border-hairline">
           {user.avatarUrl ? (
             <img 
+              id="profile-avatar-preview"
               src={user.avatarUrl} 
               alt={user.name} 
               class="w-16 h-16 rounded-full object-cover border-2 border-hairline shadow-lvl1 shrink-0"
@@ -194,15 +196,18 @@ if (db) {
           </div>
 
           <div>
-            <label for="avatar_url" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-1.5 font-medium">Avatar Image URL (Optional)</label>
-            <input 
-              type="url" 
-              id="avatar_url" 
-              name="avatar_url" 
-              value={user.avatarUrl || ""} 
-              placeholder="https://images.unsplash.com/photo-..." 
-              class="w-full border border-hairline rounded bg-canvas text-xs px-3.5 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
-            />
+            <label for="avatar_url" class="block font-mono text-[11px] uppercase tracking-wider text-mute mb-1.5 font-medium">Avatar Image (Upload or Direct URL)</label>
+            <div class="space-y-2">
+              <input 
+                type="text" 
+                id="avatar_url" 
+                name="avatar_url" 
+                value={user.avatarUrl || ""} 
+                placeholder="Paste URL or upload & crop below..." 
+                class="w-full border border-hairline rounded bg-canvas text-xs px-3.5 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
+              />
+              <ImageCropper targetInputId="avatar_url" previewImgId="profile-avatar-preview" label="Upload & Crop Avatar" />
+            </div>
           </div>
 
           <div class="pt-2 flex justify-between items-center">

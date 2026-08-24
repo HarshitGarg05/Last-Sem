@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import ImageCropper from "../../components/ImageCropper.astro";
 import { getDb } from "../../db/client";
 
 const db = getDb(Astro.locals);
@@ -498,7 +499,7 @@ if (db) {
                   <summary class="flex justify-between items-center cursor-pointer select-none">
                     <div class="flex items-center gap-3">
                       {u.logo_url ? (
-                        <img src={u.logo_url} alt={u.name} class="w-8 h-8 rounded object-cover border border-hairline shrink-0" />
+                        <img src={u.logo_url} alt={u.name} class="w-8 h-8 rounded object-contain p-0.5 border border-hairline shrink-0 bg-canvas-soft-2" />
                       ) : (
                         <div class="w-8 h-8 rounded bg-canvas-soft-2 border border-hairline flex items-center justify-center font-bold text-xs text-mute">
                           🏛️
@@ -547,8 +548,9 @@ if (db) {
                         <input type="text" name="name" value={u.name} required class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-1.5 text-ink" />
                       </div>
                       <div>
-                        <label class="block font-mono text-[10px] uppercase text-mute mb-1 font-semibold">Logo Image URL</label>
-                        <input type="url" name="logo_url" value={u.logo_url || ''} class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-1.5 text-ink" />
+                        <label class="block font-mono text-[10px] uppercase text-mute mb-1 font-semibold">Logo Image (Upload or Direct URL)</label>
+                        <input type="text" id={`edit-univ-logo-${u.id}`} name="logo_url" value={u.logo_url || ''} class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-1.5 text-ink mb-1.5" />
+                        <ImageCropper targetInputId={`edit-univ-logo-${u.id}`} label="Upload & Crop Logo" />
                       </div>
                     </div>
                     <div>
@@ -730,8 +732,11 @@ if (db) {
               <textarea name="description" required placeholder="University summary..." rows="2" class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-2 text-ink"></textarea>
             </div>
             <div>
-              <label class="block font-mono text-[10px] uppercase text-mute mb-1 font-semibold">Logo Image URL</label>
-              <input type="url" name="logo_url" placeholder="https://images.unsplash.com/..." class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-2 text-ink" />
+              <label class="block font-mono text-[10px] uppercase text-mute mb-1 font-semibold">Logo Image (Upload or Direct URL)</label>
+              <div class="space-y-2">
+                <input type="text" id="add-univ-logo-url" name="logo_url" placeholder="https://images.unsplash.com/..." class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-2 text-ink" />
+                <ImageCropper targetInputId="add-univ-logo-url" label="Upload & Crop Logo" />
+              </div>
             </div>
             <button type="submit" class="w-full bg-primary hover:bg-ink text-on-primary text-xs font-semibold py-2 rounded-lg shadow-lvl1 cursor-pointer transition-all">
               Create University

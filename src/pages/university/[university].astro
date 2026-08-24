@@ -55,7 +55,7 @@ const { user } = Astro.locals;
     <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center gap-6 justify-between">
       <div class="flex items-start gap-4">
         {university.logo_url && (
-          <img src={university.logo_url} alt={university.name} class="w-16 h-16 rounded object-cover border border-hairline bg-canvas shrink-0 shadow-lvl1" />
+          <img src={university.logo_url} alt={university.name} class="w-20 h-20 rounded-md object-contain p-1 border border-hairline bg-canvas shrink-0 shadow-lvl1" />
         )}
         <div>
           <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-1">University</span>

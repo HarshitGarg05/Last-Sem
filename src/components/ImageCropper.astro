@@ -1,0 +1,283 @@
+---
+interface Props {
+  targetInputId: string;
+  previewImgId?: string;
+  aspectRatio?: number; // e.g. 1 for 1:1 square, 0 for free
+  label?: string;
+}
+
+const {
+  targetInputId,
+  previewImgId,
+  aspectRatio = 1,
+  label = "Upload & Crop Image"
+} = Astro.props;
+
+const componentId = `img-cropper-${Math.random().toString(36).substring(2, 9)}`;
+---
+
+<div class="space-y-2" id={componentId}>
+  <div class="flex items-center gap-2">
+    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-hairline bg-canvas hover:bg-canvas-soft text-xs text-ink font-semibold transition-all shadow-lvl1">
+      <svg class="w-4 h-4 text-link shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </svg>
+      <span>{label}</span>
+      <input type="file" accept="image/*" class="cropper-file-input hidden" />
+    </label>
+    <span class="text-[10px] font-mono text-mute">Client compressed (WebP/JPEG)</span>
+  </div>
+
+  <!-- Crop Modal Overlay -->
+  <div class="cropper-modal hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-canvas border border-hairline rounded-lg p-5 max-w-[480px] w-full shadow-lvl5 space-y-4">
+      <div class="flex justify-between items-center border-b border-hairline pb-3">
+        <h3 class="text-sm font-bold text-ink">Crop & Compress Image</h3>
+        <button type="button" class="cropper-cancel-btn text-mute hover:text-ink text-xs font-mono cursor-pointer">&times; Cancel</button>
+      </div>
+
+      <div class="relative max-h-[320px] overflow-hidden bg-black flex items-center justify-center rounded border border-hairline">
+        <canvas class="cropper-canvas max-w-full max-h-[300px] cursor-crosshair"></canvas>
+      </div>
+
+      <div class="flex justify-between items-center pt-2 border-t border-hairline text-xs">
+        <span class="text-[11px] font-mono text-mute">Drag to select crop frame</span>
+        <button type="button" class="cropper-save-btn bg-primary hover:bg-ink text-on-primary font-semibold py-1.5 px-4 rounded-full shadow-lvl2 cursor-pointer transition-all">
+          Apply & Compress
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ targetInputId, previewImgId, componentId, aspectRatio }}>
+  (function() {
+    const root = document.getElementById(componentId);
+    if (!root) return;
+
+    const fileInput = root.querySelector('.cropper-file-input');
+    const modal = root.querySelector('.cropper-modal');
+    const cancelBtn = root.querySelector('.cropper-cancel-btn');
+    const saveBtn = root.querySelector('.cropper-save-btn');
+    const canvas = root.querySelector('.cropper-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let loadedImg = null;
+    let cropBox = { x: 0, y: 0, width: 0, height: 0 };
+    let isDragging = false;
+    let isResizing = false;
+    let resizeHandle = '';
+    let startX = 0, startY = 0;
+    let startCrop = { ...cropBox };
+
+    fileInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        loadedImg = new Image();
+        loadedImg.onload = function() {
+          setupCanvas();
+          modal.classList.remove('hidden');
+        };
+        loadedImg.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function setupCanvas() {
+      const maxW = 440;
+      const maxH = 280;
+      let w = loadedImg.width;
+      let h = loadedImg.height;
+
+      if (w > maxW) {
+        h = (maxW / w) * h;
+        w = maxW;
+      }
+      if (h > maxH) {
+        w = (maxH / h) * w;
+        h = maxH;
+      }
+
+      canvas.width = w;
+      canvas.height = h;
+
+      // Start with full canvas crop box by default for maximum flexibility
+      cropBox = {
+        x: 0,
+        y: 0,
+        width: w,
+        height: h
+      };
+
+      draw();
+    }
+
+    function draw() {
+      if (!loadedImg) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(loadedImg, 0, 0, canvas.width, canvas.height);
+
+      // Darken unselected area
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Highlight crop region
+      ctx.drawImage(
+        loadedImg, 
+        (cropBox.x / canvas.width) * loadedImg.width,
+        (cropBox.y / canvas.height) * loadedImg.height,
+        (cropBox.width / canvas.width) * loadedImg.width,
+        (cropBox.height / canvas.height) * loadedImg.height,
+        cropBox.x, cropBox.y, cropBox.width, cropBox.height
+      );
+
+      // Crop frame border
+      ctx.strokeStyle = '#0070f3';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cropBox.x, cropBox.y, cropBox.width, cropBox.height);
+
+      // Draw corner resize handles
+      const handleSize = 8;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0070f3';
+      ctx.lineWidth = 1;
+
+      const corners = [
+        { x: cropBox.x, y: cropBox.y }, // top-left
+        { x: cropBox.x + cropBox.width, y: cropBox.y }, // top-right
+        { x: cropBox.x, y: cropBox.y + cropBox.height }, // bottom-left
+        { x: cropBox.x + cropBox.width, y: cropBox.y + cropBox.height } // bottom-right
+      ];
+
+      corners.forEach(c => {
+        ctx.fillRect(c.x - handleSize/2, c.y - handleSize/2, handleSize, handleSize);
+        ctx.strokeRect(c.x - handleSize/2, c.y - handleSize/2, handleSize, handleSize);
+      });
+    }
+
+    function getHandle(x, y) {
+      const hSize = 12;
+      if (Math.abs(x - (cropBox.x + cropBox.width)) < hSize && Math.abs(y - (cropBox.y + cropBox.height)) < hSize) return 'se';
+      if (Math.abs(x - cropBox.x) < hSize && Math.abs(y - cropBox.y) < hSize) return 'nw';
+      if (Math.abs(x - (cropBox.x + cropBox.width)) < hSize && Math.abs(y - cropBox.y) < hSize) return 'ne';
+      if (Math.abs(x - cropBox.x) < hSize && Math.abs(y - (cropBox.y + cropBox.height)) < hSize) return 'sw';
+      return null;
+    }
+
+    canvas.addEventListener('mousedown', function(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      const handle = getHandle(clickX, clickY);
+      if (handle) {
+        isResizing = true;
+        resizeHandle = handle;
+        startX = clickX;
+        startY = clickY;
+        startCrop = { ...cropBox };
+        return;
+      }
+
+      if (
+        clickX >= cropBox.x && clickX <= cropBox.x + cropBox.width &&
+        clickY >= cropBox.y && clickY <= cropBox.y + cropBox.height
+      ) {
+        isDragging = true;
+        startX = clickX - cropBox.x;
+        startY = clickY - cropBox.y;
+      }
+    });
+
+    canvas.addEventListener('mousemove', function(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      const handle = getHandle(clickX, clickY);
+      if (handle) {
+        canvas.style.cursor = handle + '-resize';
+      } else if (clickX >= cropBox.x && clickX <= cropBox.x + cropBox.width && clickY >= cropBox.y && clickY <= cropBox.y + cropBox.height) {
+        canvas.style.cursor = 'move';
+      } else {
+        canvas.style.cursor = 'default';
+      }
+
+      if (isResizing) {
+        const dx = clickX - startX;
+        const dy = clickY - startY;
+
+        if (resizeHandle === 'se') {
+          cropBox.width = Math.max(30, Math.min(canvas.width - startCrop.x, startCrop.width + dx));
+          cropBox.height = Math.max(30, Math.min(canvas.height - startCrop.y, startCrop.height + dy));
+        } else if (resizeHandle === 'nw') {
+          const newW = Math.max(30, startCrop.width - dx);
+          const newH = Math.max(30, startCrop.height - dy);
+          cropBox.x = Math.max(0, startCrop.x + (startCrop.width - newW));
+          cropBox.y = Math.max(0, startCrop.y + (startCrop.height - newH));
+          cropBox.width = newW;
+          cropBox.height = newH;
+        }
+        draw();
+        return;
+      }
+
+      if (isDragging) {
+        let newX = clickX - startX;
+        let newY = clickY - startY;
+
+        newX = Math.max(0, Math.min(canvas.width - cropBox.width, newX));
+        newY = Math.max(0, Math.min(canvas.height - cropBox.height, newY));
+
+        cropBox.x = newX;
+        cropBox.y = newY;
+        draw();
+      }
+    });
+
+    window.addEventListener('mouseup', function() {
+      isDragging = false;
+      isResizing = false;
+    });
+
+    cancelBtn.addEventListener('click', function() {
+      modal.classList.add('hidden');
+      fileInput.value = '';
+    });
+
+    saveBtn.addEventListener('click', function() {
+      const outCanvas = document.createElement('canvas');
+      const scale = 2; // High DPI output resolution
+      outCanvas.width = Math.round(cropBox.width * scale);
+      outCanvas.height = Math.round(cropBox.height * scale);
+      const outCtx = outCanvas.getContext('2d');
+
+      const srcX = (cropBox.x / canvas.width) * loadedImg.width;
+      const srcY = (cropBox.y / canvas.height) * loadedImg.height;
+      const srcW = (cropBox.width / canvas.width) * loadedImg.width;
+      const srcH = (cropBox.height / canvas.height) * loadedImg.height;
+
+      outCtx.drawImage(loadedImg, srcX, srcY, srcW, srcH, 0, 0, outCanvas.width, outCanvas.height);
+
+      const compressedDataUrl = outCanvas.toDataURL('image/webp', 0.88);
+
+      const targetInput = document.getElementById(targetInputId);
+      if (targetInput) {
+        targetInput.value = compressedDataUrl;
+      }
+
+      if (previewImgId) {
+        const previewImg = document.getElementById(previewImgId);
+        if (previewImg) {
+          previewImg.src = compressedDataUrl;
+        }
+      }
+
+      modal.classList.add('hidden');
+      fileInput.value = '';
+    });
+  })();
+</script>

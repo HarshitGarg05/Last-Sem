@@ -59,6 +59,12 @@
     background-color: var(--canvas);
     color: var(--ink);
   }
+
+  /* Focus rings: visible on keyboard navigation, hidden on mouse click */
+  :focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+  }
 }
 
 @theme {
