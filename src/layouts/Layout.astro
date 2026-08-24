@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import ConfirmModal from "../components/ConfirmModal.astro";
+import ToastNotification from "../components/ToastNotification.astro";
 
 interface Breadcrumb {
   name: string;
@@ -15,6 +16,8 @@ interface Props {
   ogImage?: string;
   schema?: Record<string, any>;
   breadcrumbs?: Breadcrumb[];
+  toastMessage?: string;
+  toastType?: "success" | "error" | "warning";
 }
 
 const {
@@ -24,7 +27,9 @@ const {
   ogType = "website",
   ogImage = "/og-image.jpg",
   schema,
-  breadcrumbs
+  breadcrumbs,
+  toastMessage,
+  toastType = "success"
 } = Astro.props;
 
 const url = new URL(Astro.request.url);
@@ -83,7 +88,11 @@ const { user } = Astro.locals;
       <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
     )}
   </head>
-  <body class="flex flex-col min-h-screen bg-canvas-soft text-ink antialiased">
+  <body 
+    class="flex flex-col min-h-screen bg-canvas-soft text-ink antialiased"
+    data-toast-message={toastMessage || undefined}
+    data-toast-type={toastType}
+  >
     <!-- Header -->
     <header class="sticky top-0 z-40 w-full h-[64px] bg-canvas/80 backdrop-blur-md border-b border-hairline flex items-center">
       <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex justify-between items-center">
@@ -311,6 +320,9 @@ const { user } = Astro.locals;
 
     <!-- Custom Confirmation Modal Component -->
     <ConfirmModal />
+
+    <!-- Global Toast Notification Component -->
+    <ToastNotification />
 
     <!-- Interactive Theme Script -->
     <script is:inline>

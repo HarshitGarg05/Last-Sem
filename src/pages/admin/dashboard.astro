@@ -329,7 +329,12 @@ if (db) {
 }
 ---
 
-<Layout title="Admin Dashboard | Last Sem" description="Manage universities, courses, semesters, subjects, and study resources on Last Sem.">
+<Layout 
+  title="Admin Dashboard | Last Sem" 
+  description="Manage universities, courses, semesters, subjects, and study resources on Last Sem."
+  toastMessage={successMessage || errorMessage}
+  toastType={successMessage ? "success" : "error"}
+>
   <div class="border-b border-hairline bg-canvas py-8">
     <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
@@ -349,24 +354,6 @@ if (db) {
   </div>
 
   <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-8">
-    
-    {successMessage && (
-      <div class="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-lg p-3.5 px-4 text-xs font-sans mb-6 flex items-center gap-2.5 shadow-lvl1">
-        <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span class="font-medium">{successMessage}</span>
-      </div>
-    )}
-
-    {errorMessage && (
-      <div class="bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-lg p-3.5 px-4 text-xs font-sans mb-6 flex items-center gap-2.5 shadow-lvl1">
-        <svg class="w-4 h-4 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span class="font-medium">{errorMessage}</span>
-      </div>
-    )}
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
       
@@ -882,7 +869,14 @@ if (db) {
                     )}
 
                     {isPrimaryAdmin && adm.email !== 'support.lastsem@gmail.com' && (
-                      <form method="POST" class="inline" onsubmit="return confirm('Remove administrator access for this email?');">
+                      <form 
+                        method="POST" 
+                        class="inline"
+                        data-confirm={`Are you sure you want to remove administrator access for "${adm.email}"?`}
+                        data-confirm-title="Remove Administrator"
+                        data-confirm-btn="Remove Administrator"
+                        data-confirm-variant="danger"
+                      >
                         <input type="hidden" name="action" value="remove-admin" />
                         <input type="hidden" name="admin_id" value={adm.id} />
                         <input type="hidden" name="admin_email" value={adm.email} />

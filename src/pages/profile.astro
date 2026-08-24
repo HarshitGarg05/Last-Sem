@@ -83,7 +83,12 @@ if (db) {
 }
 ---
 
-<Layout title="My Profile | Last Sem" description="Manage your Last Sem user account and profile settings.">
+<Layout 
+  title="My Profile | Last Sem" 
+  description="Manage your Last Sem user account and profile settings."
+  toastMessage={successMessage || errorMessage}
+  toastType={successMessage ? "success" : "error"}
+>
   <div class="mesh-gradient-bg min-h-[calc(100vh-64px)] py-12 px-4">
     <div class="max-w-2xl mx-auto space-y-8">
       
@@ -106,24 +111,7 @@ if (db) {
         )}
       </div>
 
-      <!-- Messages -->
-      {successMessage && (
-        <div class="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-lg p-3.5 px-4 text-xs font-sans flex items-center gap-2.5 shadow-lvl1">
-          <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span class="font-medium">{successMessage}</span>
-        </div>
-      )}
-
-      {errorMessage && (
-        <div class="bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-lg p-3.5 px-4 text-xs font-sans flex items-center gap-2.5 shadow-lvl1">
-          <svg class="w-4 h-4 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span class="font-medium">{errorMessage}</span>
-        </div>
-      )}
+      <!-- Page Header -->
 
       <!-- Profile Overview Card -->
       <div class="bg-canvas border border-hairline rounded-lg p-6 shadow-lvl2 space-y-6">

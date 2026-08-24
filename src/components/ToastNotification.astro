@@ -1,0 +1,72 @@
+---
+---
+
+<!-- Global Toast Notification Container -->
+<div 
+  id="toast-container" 
+  class="fixed top-20 right-4 md:right-6 z-50 flex flex-col gap-2.5 max-w-md w-[calc(100%-2rem)] pointer-events-none"
+></div>
+
+<script is:inline>
+  (function() {
+    var container = document.getElementById('toast-container');
+    if (!container) return;
+
+    window.showToast = function(message, type) {
+      if (!message) return;
+      type = type || 'success';
+
+      var toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lvl3 backdrop-blur-md text-xs font-sans font-medium transition-all duration-300 transform translate-y-[-10px] opacity-0 animate-in fade-in slide-in-from-top-2';
+
+      if (type === 'error') {
+        toast.className += ' bg-canvas/95 border-error/30 text-error-deep text-red-600 dark:text-red-400 shadow-error/10';
+      } else if (type === 'warning') {
+        toast.className += ' bg-canvas/95 border-amber-500/30 text-amber-600 dark:text-amber-400 shadow-amber-500/10';
+      } else {
+        toast.className += ' bg-canvas/95 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 shadow-emerald-500/10';
+      }
+
+      // Icon
+      var iconSvg = '';
+      if (type === 'error') {
+        iconSvg = '<svg class="w-4 h-4 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+      } else if (type === 'warning') {
+        iconSvg = '<svg class="w-4 h-4 shrink-0 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+      } else {
+        iconSvg = '<svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+      }
+
+      toast.innerHTML = iconSvg + 
+        '<span class="flex-1 leading-snug">' + message + '</span>' +
+        '<button type="button" class="text-mute hover:text-ink p-1 rounded-full shrink-0 transition-colors ml-1" onclick="this.parentElement.remove()"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>';
+
+      container.appendChild(toast);
+
+      // Trigger enter animation
+      requestAnimationFrame(function() {
+        toast.style.transform = 'translateY(0)';
+        toast.style.opacity = '1';
+      });
+
+      // Auto dismiss after 4 seconds
+      setTimeout(function() {
+        toast.style.transform = 'translateY(-10px)';
+        toast.style.opacity = '0';
+        setTimeout(function() {
+          if (toast.parentElement) toast.remove();
+        }, 300);
+      }, 4000);
+    };
+
+    // Auto-trigger toasts on page load if data attributes exist on body
+    document.addEventListener('DOMContentLoaded', function() {
+      var body = document.body;
+      var msg = body.getAttribute('data-toast-message');
+      var type = body.getAttribute('data-toast-type') || 'success';
+      if (msg) {
+        window.showToast(msg, type);
+      }
+    });
+  })();
+</script>
