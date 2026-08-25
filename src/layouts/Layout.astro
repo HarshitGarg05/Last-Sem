@@ -279,7 +279,7 @@ const { user } = Astro.locals;
 
     <!-- Footer -->
     <footer class="bg-canvas border-t border-hairline mt-auto">
-      <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 md:py-16 grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 md:py-16 grid grid-cols-1 sm:grid-cols-3 gap-8">
         <div>
           <a href="/" class="flex items-center gap-2 mb-4 hover:opacity-90 transition-opacity">
             <Logo class="w-5 h-5 text-link shrink-0" />
@@ -302,25 +302,14 @@ const { user } = Astro.locals;
           </ul>
         </div>
         <div>
-          <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Legal</span>
+          <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Legal & Account</span>
           <ul class="space-y-2.5 text-sm text-body">
             <li><a href="/privacy-policy" class="hover:text-ink transition-colors focus:outline-none focus:underline">Privacy Policy</a></li>
             <li><a href="/terms-and-conditions" class="hover:text-ink transition-colors focus:outline-none focus:underline">Terms of Service</a></li>
-          </ul>
-        </div>
-        <div>
-          <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Administration</span>
-          <ul class="space-y-2.5 text-sm text-body">
-            {user?.isAdmin ? (
-              <>
-                <li><a href="/admin/dashboard" class="hover:text-ink transition-colors font-medium text-link focus:outline-none focus:underline">Admin Dashboard</a></li>
-                <li><a href="/profile" class="hover:text-ink transition-colors focus:outline-none focus:underline">My Account</a></li>
-              </>
+            {user ? (
+              <li><a href="/profile" class="hover:text-ink transition-colors focus:outline-none focus:underline">My Profile</a></li>
             ) : (
-              <>
-                <li><a href="/admin/login" class="hover:text-ink transition-colors font-medium focus:outline-none focus:underline">Admin Sign In</a></li>
-                <li><a href="/login" class="hover:text-ink transition-colors focus:outline-none focus:underline">User Sign In</a></li>
-              </>
+              <li><a href="/login" class="hover:text-ink transition-colors focus:outline-none focus:underline">Sign In</a></li>
             )}
           </ul>
         </div>
