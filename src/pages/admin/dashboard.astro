@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import ImageCropper from "../../components/ImageCropper.astro";
 import { getDb, getBucket, saveR2Image } from "../../db/client";
 import { hashPassword } from "../../lib/crypto";
+import { formatErrorMessage } from "../../lib/errors";
 
 const db = getDb(Astro.locals);
 
@@ -44,12 +45,16 @@ if (Astro.request.method === "POST") {
           errorMessage = "University Name and Description are required.";
         } else {
           const slug = slugify(name);
-          const finalLogoUrl = await saveR2Image(rawLogo, "universities", slug, bucket);
-
-          await db.prepare(
-            "INSERT INTO universities (name, slug, description, logo_url, created_at) VALUES (?, ?, ?, ?, ?)"
-          ).bind(name, slug, description, finalLogoUrl || null, Date.now()).run();
-          successMessage = `University "${name}" created successfully.`;
+          const existing = await db.prepare("SELECT id FROM universities WHERE slug = ?").bind(slug).first();
+          if (existing) {
+            errorMessage = `A university named "${name}" already exists.`;
+          } else {
+            const finalLogoUrl = await saveR2Image(rawLogo, "universities", slug, bucket);
+            await db.prepare(
+              "INSERT INTO universities (name, slug, description, logo_url, created_at) VALUES (?, ?, ?, ?, ?)"
+            ).bind(name, slug, description, finalLogoUrl || null, Date.now()).run();
+            successMessage = `University "${name}" created successfully.`;
+          }
         }
       }
 
@@ -63,12 +68,16 @@ if (Astro.request.method === "POST") {
           errorMessage = "University ID, Name and Description are required.";
         } else {
           const slug = slugify(name);
-          const finalLogoUrl = await saveR2Image(rawLogo, "universities", slug || id.toString(), bucket);
-
-          await db.prepare(
-            "UPDATE universities SET name = ?, slug = ?, description = ?, logo_url = ? WHERE id = ?"
-          ).bind(name, slug, description, finalLogoUrl || null, id).run();
-          successMessage = `University "${name}" updated successfully.`;
+          const existing = await db.prepare("SELECT id FROM universities WHERE slug = ? AND id != ?").bind(slug, id).first();
+          if (existing) {
+            errorMessage = `A university named "${name}" already exists.`;
+          } else {
+            const finalLogoUrl = await saveR2Image(rawLogo, "universities", slug || id.toString(), bucket);
+            await db.prepare(
+              "UPDATE universities SET name = ?, slug = ?, description = ?, logo_url = ? WHERE id = ?"
+            ).bind(name, slug, description, finalLogoUrl || null, id).run();
+            successMessage = `University "${name}" updated successfully.`;
+          }
         }
       }
 
@@ -87,10 +96,15 @@ if (Astro.request.method === "POST") {
           errorMessage = "All course fields are required.";
         } else {
           const slug = slugify(name);
-          await db.prepare(
-            "INSERT INTO courses (university_id, name, slug, description, created_at) VALUES (?, ?, ?, ?, ?)"
-          ).bind(univId, name, slug, description, Date.now()).run();
-          successMessage = `Course "${name}" added successfully.`;
+          const existing = await db.prepare("SELECT id FROM courses WHERE university_id = ? AND slug = ?").bind(univId, slug).first();
+          if (existing) {
+            errorMessage = `A course named "${name}" already exists for the selected university.`;
+          } else {
+            await db.prepare(
+              "INSERT INTO courses (university_id, name, slug, description, created_at) VALUES (?, ?, ?, ?, ?)"
+            ).bind(univId, name, slug, description, Date.now()).run();
+            successMessage = `Course "${name}" added successfully.`;
+          }
         }
       }
 
@@ -104,10 +118,15 @@ if (Astro.request.method === "POST") {
           errorMessage = "Course ID, University, Name and Description are required.";
         } else {
           const slug = slugify(name);
-          await db.prepare(
-            "UPDATE courses SET university_id = ?, name = ?, slug = ?, description = ? WHERE id = ?"
-          ).bind(univId, name, slug, description, id).run();
-          successMessage = `Course "${name}" updated successfully.`;
+          const existing = await db.prepare("SELECT id FROM courses WHERE university_id = ? AND slug = ? AND id != ?").bind(univId, slug, id).first();
+          if (existing) {
+            errorMessage = `A course named "${name}" already exists for the selected university.`;
+          } else {
+            await db.prepare(
+              "UPDATE courses SET university_id = ?, name = ?, slug = ?, description = ? WHERE id = ?"
+            ).bind(univId, name, slug, description, id).run();
+            successMessage = `Course "${name}" updated successfully.`;
+          }
         }
       }
 
@@ -125,10 +144,15 @@ if (Astro.request.method === "POST") {
           errorMessage = "Course and Semester Name are required.";
         } else {
           const slug = slugify(name);
-          await db.prepare(
-            "INSERT INTO semesters (course_id, name, slug, created_at) VALUES (?, ?, ?, ?)"
-          ).bind(courseId, name, slug, Date.now()).run();
-          successMessage = `Semester "${name}" added successfully.`;
+          const existing = await db.prepare("SELECT id FROM semesters WHERE course_id = ? AND slug = ?").bind(courseId, slug).first();
+          if (existing) {
+            errorMessage = `Semester "${name}" already exists for the selected course.`;
+          } else {
+            await db.prepare(
+              "INSERT INTO semesters (course_id, name, slug, created_at) VALUES (?, ?, ?, ?)"
+            ).bind(courseId, name, slug, Date.now()).run();
+            successMessage = `Semester "${name}" added successfully.`;
+          }
         }
       }
 
@@ -141,10 +165,15 @@ if (Astro.request.method === "POST") {
           errorMessage = "Semester ID, Course, and Name are required.";
         } else {
           const slug = slugify(name);
-          await db.prepare(
-            "UPDATE semesters SET course_id = ?, name = ?, slug = ? WHERE id = ?"
-          ).bind(courseId, name, slug, id).run();
-          successMessage = `Semester "${name}" updated successfully.`;
+          const existing = await db.prepare("SELECT id FROM semesters WHERE course_id = ? AND slug = ? AND id != ?").bind(courseId, slug, id).first();
+          if (existing) {
+            errorMessage = `Semester "${name}" already exists for the selected course.`;
+          } else {
+            await db.prepare(
+              "UPDATE semesters SET course_id = ?, name = ?, slug = ? WHERE id = ?"
+            ).bind(courseId, name, slug, id).run();
+            successMessage = `Semester "${name}" updated successfully.`;
+          }
         }
       }
 
@@ -163,10 +192,15 @@ if (Astro.request.method === "POST") {
           errorMessage = "All subject fields are required.";
         } else {
           const slug = slugify(name);
-          await db.prepare(
-            "INSERT INTO subjects (semester_id, name, slug, description, created_at) VALUES (?, ?, ?, ?, ?)"
-          ).bind(semesterId, name, slug, description, Date.now()).run();
-          successMessage = `Subject "${name}" added successfully.`;
+          const existing = await db.prepare("SELECT id FROM subjects WHERE semester_id = ? AND slug = ?").bind(semesterId, slug).first();
+          if (existing) {
+            errorMessage = `A subject named "${name}" already exists for the selected semester.`;
+          } else {
+            await db.prepare(
+              "INSERT INTO subjects (semester_id, name, slug, description, created_at) VALUES (?, ?, ?, ?, ?)"
+            ).bind(semesterId, name, slug, description, Date.now()).run();
+            successMessage = `Subject "${name}" added successfully.`;
+          }
         }
       }
 
@@ -180,10 +214,15 @@ if (Astro.request.method === "POST") {
           errorMessage = "Subject ID, Semester, Name and Description are required.";
         } else {
           const slug = slugify(name);
-          await db.prepare(
-            "UPDATE subjects SET semester_id = ?, name = ?, slug = ?, description = ? WHERE id = ?"
-          ).bind(semesterId, name, slug, description, id).run();
-          successMessage = `Subject "${name}" updated successfully.`;
+          const existing = await db.prepare("SELECT id FROM subjects WHERE semester_id = ? AND slug = ? AND id != ?").bind(semesterId, slug, id).first();
+          if (existing) {
+            errorMessage = `A subject named "${name}" already exists for the selected semester.`;
+          } else {
+            await db.prepare(
+              "UPDATE subjects SET semester_id = ?, name = ?, slug = ?, description = ? WHERE id = ?"
+            ).bind(semesterId, name, slug, description, id).run();
+            successMessage = `Subject "${name}" updated successfully.`;
+          }
         }
       }
 
@@ -220,12 +259,16 @@ if (Astro.request.method === "POST") {
           } else if (!newPassword || newPassword.length < 6) {
             errorMessage = "Password must be at least 6 characters long.";
           } else {
-            const passwordHash = await hashPassword(newPassword);
-
-            const adminId = `admin-${crypto.randomUUID()}`;
-            await db.prepare("INSERT INTO admins (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)")
-              .bind(adminId, newEmail, passwordHash, Date.now()).run();
-            successMessage = `Administrator access granted to "${newEmail}".`;
+            const existing = await db.prepare("SELECT id FROM admins WHERE email = ?").bind(newEmail).first();
+            if (existing) {
+              errorMessage = `An administrator account with email "${newEmail}" already exists.`;
+            } else {
+              const passwordHash = await hashPassword(newPassword);
+              const adminId = `admin-${crypto.randomUUID()}`;
+              await db.prepare("INSERT INTO admins (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)")
+                .bind(adminId, newEmail, passwordHash, Date.now()).run();
+              successMessage = `Administrator access granted to "${newEmail}".`;
+            }
           }
         }
       }
@@ -265,7 +308,7 @@ if (Astro.request.method === "POST") {
       }
     } catch (e: any) {
       console.error("Admin POST failed:", e);
-      errorMessage = e.message || "Failed to complete action. Please verify inputs.";
+      errorMessage = formatErrorMessage(e, "Failed to complete action. Please verify inputs.");
     }
   }
 }

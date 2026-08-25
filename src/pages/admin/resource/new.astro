@@ -1,6 +1,7 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
 import { getDb, getBucket } from "../../../db/client";
+import { formatErrorMessage } from "../../../lib/errors";
 
 const db = getDb(Astro.locals);
 const bucket = getBucket(Astro.locals);
@@ -102,7 +103,7 @@ if (Astro.request.method === "POST" && db) {
     }
   } catch (e: any) {
     console.error("Resource creation failed:", e);
-    errorMessage = e.message || "Failed to create resource.";
+    errorMessage = formatErrorMessage(e, "Failed to create resource.");
   }
 }
 

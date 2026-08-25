@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import ImageCropper from "../components/ImageCropper.astro";
 import { getDb, getBucket, saveR2Image } from "../db/client";
+import { formatErrorMessage } from "../lib/errors";
 
 const user = Astro.locals.user;
 
@@ -10,42 +11,36 @@ if (!user) {
   return Astro.redirect("/login?returnTo=/profile");
 }
 
-const db = getDb(Astro.locals);
-
 let successMessage = "";
 let errorMessage = "";
 
-// Handle Profile Updates
-if (Astro.request.method === "POST") {
-  if (!db) {
-    errorMessage = "Database service unavailable.";
+const db = getDb(Astro.locals);
+
+if (Astro.request.method === "POST" && db) {
+  const formData = await Astro.request.formData();
+  const name = (formData.get("name") as string || "").trim();
+  const rawAvatar = (formData.get("avatar_url") as string || "").trim();
+
+  if (!name) {
+    errorMessage = "Name cannot be empty.";
   } else {
     try {
-      const formData = await Astro.request.formData();
-      const name = (formData.get("name") as string || "").trim();
-      const rawAvatar = (formData.get("avatar_url") as string || "").trim();
       const bucket = getBucket(Astro.locals);
+      const finalAvatarUrl = await saveR2Image(rawAvatar, "avatars", user.id, bucket);
 
-      if (!name) {
-        errorMessage = "Display name is required.";
-      } else {
-        const finalAvatarUrl = await saveR2Image(rawAvatar, "avatars", user.id, bucket);
+      // Update D1 database
+      await db.prepare(
+        "UPDATE users SET name = ?, avatar_url = ?, updated_at = ? WHERE id = ?"
+      ).bind(name, finalAvatarUrl || null, Date.now(), user.id).run();
 
-        await db.prepare(`
-          UPDATE users 
-          SET name = ?, avatar_url = ?, updated_at = ? 
-          WHERE id = ?
-        `).bind(name, finalAvatarUrl || null, Date.now(), user.id).run();
+      // Update local session object
+      user.name = name;
+      user.avatarUrl = finalAvatarUrl || undefined;
 
-        // Update local session object
-        user.name = name;
-        user.avatarUrl = finalAvatarUrl || undefined;
-
-        successMessage = "Profile information updated successfully!";
-      }
+      successMessage = "Profile information updated successfully!";
     } catch (e: any) {
       console.error("Profile update error:", e);
-      errorMessage = e.message || "Failed to update profile.";
+      errorMessage = formatErrorMessage(e, "Failed to update profile.");
     }
   }
 }
