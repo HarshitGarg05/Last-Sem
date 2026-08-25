@@ -137,8 +137,14 @@ const { user } = Astro.locals;
           {user ? (
             <div class="flex items-center gap-3 ml-2 border-l border-hairline pl-3">
               {user.isAdmin && (
-                <a href="/admin/dashboard" class="text-link hover:text-link-deep transition-colors px-2.5 py-1 font-semibold text-xs border border-link/20 bg-link-bg-soft/30 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-link">
-                  Admin Panel
+                <a 
+                  href="/admin/dashboard" 
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black hover:bg-zinc-800 text-white font-semibold text-xs transition-all shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                  </svg>
+                  <span>Admin Dashboard</span>
                 </a>
               )}
               <a href="/profile" class="flex items-center gap-2 hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-link rounded-full">
@@ -215,8 +221,14 @@ const { user } = Astro.locals;
           {user ? (
             <div class="pt-2 border-t border-hairline space-y-2">
               {user.isAdmin && (
-                <a href="/admin/dashboard" class="block text-link font-semibold px-3 py-2 rounded-md bg-link-bg-soft/30 border border-link/20">
-                  Admin Panel
+                <a 
+                  href="/admin/dashboard" 
+                  class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-black text-white font-semibold text-xs shadow-lvl1"
+                >
+                  <svg class="w-4 h-4 shrink-0 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                  </svg>
+                  <span>Admin Dashboard</span>
                 </a>
               )}
               <a href="/profile" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-canvas-soft-2 text-body font-semibold">
