@@ -45,10 +45,10 @@ const { user } = Astro.locals;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=2" sizes="96x96" />
+    <link rel="shortcut icon" href="/favicon.ico?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
 
@@ -113,7 +113,7 @@ const { user } = Astro.locals;
         <!-- Desktop Navigation Links -->
         <nav class="hidden md:flex items-center gap-2 text-sm font-medium">
           <a href="/search" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">Search</a>
-          <a href="/search?type=Study+Material" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">Browse</a>
+          <a href="/search" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">Browse</a>
           <a href="/about" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">About</a>
           
           <!-- Single Compact Theme Toggle Button -->
@@ -215,7 +215,7 @@ const { user } = Astro.locals;
       <div id="mobile-menu-drawer" class="hidden md:hidden fixed inset-x-0 top-[64px] bg-canvas border-b border-hairline shadow-lvl4 p-4 z-30 space-y-3">
         <nav class="flex flex-col space-y-2 text-sm font-medium">
           <a href="/search" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">Search</a>
-          <a href="/search?type=Study+Material" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">Browse</a>
+          <a href="/search" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">Browse</a>
           <a href="/about" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">About</a>
           
           {user ? (
