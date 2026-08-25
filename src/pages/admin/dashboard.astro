@@ -630,71 +630,153 @@ if (db) {
           )}
         </div>
 
-        <!-- Section 4: Semesters & Subjects Management List -->
+        <!-- Section 4: Semesters Management List -->
         <div>
           <div class="flex justify-between items-center border-b border-hairline pb-2 mb-4">
-            <h2 class="text-lg font-bold text-ink">Semesters ({semesters.length}) & Subjects ({subjects.length})</h2>
+            <h2 class="text-lg font-bold text-ink">Semesters ({semesters.length})</h2>
           </div>
 
-          <div class="space-y-4">
-            <!-- Semesters List -->
-            <div>
-              <h3 class="text-xs font-mono font-semibold uppercase text-mute mb-2">Semesters</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {semesters.map(s => (
-                  <div class="bg-canvas border border-hairline rounded-md p-3 flex justify-between items-center">
-                    <div>
-                      <span class="text-[9px] font-mono text-mute block">{s.universityName} &rsaquo; {s.courseName}</span>
-                      <span class="font-semibold text-xs text-ink">{s.name}</span>
-                    </div>
-                    <form 
-                      method="POST" 
-                      class="inline"
-                      data-confirm={`Are you sure you want to delete "${s.name}"?`}
-                      data-confirm-title="Delete Semester"
-                      data-confirm-btn="Delete"
-                      data-confirm-variant="danger"
-                    >
-                      <input type="hidden" name="action" value="delete-semester" />
-                      <input type="hidden" name="semester_id" value={s.id} />
-                      <button type="submit" class="text-error hover:text-error-deep text-[10px] font-semibold px-2 py-0.5 border border-error/20 bg-error-soft/30 rounded cursor-pointer">
-                        Delete
-                      </button>
-                    </form>
-                  </div>
-                ))}
-              </div>
+          {semesters.length === 0 ? (
+            <div class="bg-canvas border border-hairline rounded-lg p-6 text-sm text-body">
+              No semesters added yet.
             </div>
+          ) : (
+            <div class="space-y-3">
+              {semesters.map(s => (
+                <details class="bg-canvas border border-hairline rounded-lg p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
+                  <summary class="flex justify-between items-center cursor-pointer select-none">
+                    <div>
+                      <span class="text-[10px] font-mono text-mute uppercase">{s.universityName} &rsaquo; {s.courseName}</span>
+                      <h3 class="font-semibold text-sm text-ink">{s.name}</h3>
+                    </div>
 
-            <!-- Subjects List -->
-            <div>
-              <h3 class="text-xs font-mono font-semibold uppercase text-mute mb-2">Subjects</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {subjects.map(sub => (
-                  <div class="bg-canvas border border-hairline rounded-md p-3 flex justify-between items-center">
-                    <div>
-                      <span class="text-[9px] font-mono text-mute block max-w-[150px] truncate">{sub.courseName} &rsaquo; {sub.semesterName}</span>
-                      <span class="font-semibold text-xs text-ink max-w-[160px] truncate block">{sub.name}</span>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-mute font-mono px-2 py-0.5 rounded bg-canvas-soft border border-hairline">Edit &darr;</span>
+                      <form 
+                        method="POST" 
+                        class="inline"
+                        data-confirm={`Are you sure you want to delete semester "${s.name}" under ${s.universityName} > ${s.courseName}?`}
+                        data-confirm-title="Delete Semester"
+                        data-confirm-btn="Delete Semester"
+                        data-confirm-variant="danger"
+                        onclick="event.stopPropagation();"
+                      >
+                        <input type="hidden" name="action" value="delete-semester" />
+                        <input type="hidden" name="semester_id" value={s.id} />
+                        <button 
+                          type="submit" 
+                          class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-error/20 bg-error-soft/50 text-error-deep hover:bg-error-soft transition-all cursor-pointer inline-flex items-center gap-1"
+                        >
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                          </svg>
+                          <span>Delete</span>
+                        </button>
+                      </form>
                     </div>
-                    <form 
-                      method="POST" 
-                      class="inline"
-                      data-confirm={`Are you sure you want to delete subject "${sub.name}"?`}
-                      data-confirm-title="Delete Subject"
-                      data-confirm-btn="Delete"
-                      data-confirm-variant="danger"
-                    >
-                      <input type="hidden" name="action" value="delete-subject" />
-                      <input type="hidden" name="subject_id" value={sub.id} />
-                      <button type="submit" class="text-error hover:text-error-deep text-[10px] font-semibold px-2 py-0.5 border border-error/20 bg-error-soft/30 rounded cursor-pointer">
-                        Delete
-                      </button>
-                    </form>
-                  </div>
-                ))}
-              </div>
+                  </summary>
+
+                  <form method="POST" class="mt-4 pt-3 border-t border-hairline space-y-3">
+                    <input type="hidden" name="action" value="edit-semester" />
+                    <input type="hidden" name="semester_id" value={s.id} />
+                    <div>
+                      <label class="block font-mono text-[10px] uppercase text-mute mb-1 font-semibold">Course & University</label>
+                      <select name="course_id" required class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-1.5 text-ink">
+                        {courses.map(c => (
+                          <option value={c.id} selected={c.id === s.course_id}>{c.universityName} &rsaquo; {c.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-mono text-[10px] uppercase text-mute mb-1 font-semibold">Semester Name</label>
+                      <input type="text" name="name" value={s.name} required class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-1.5 text-ink" />
+                    </div>
+                    <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-ink text-on-primary shadow-lvl1 cursor-pointer">
+                      Save Semester
+                    </button>
+                  </form>
+                </details>
+              ))}
             </div>
+          )}
+        </div>
+
+        <!-- Section 5: Subjects Management List -->
+        <div>
+          <div class="flex justify-between items-center border-b border-hairline pb-2 mb-4">
+            <h2 class="text-lg font-bold text-ink">Subjects ({subjects.length})</h2>
           </div>
+
+          {subjects.length === 0 ? (
+            <div class="bg-canvas border border-hairline rounded-lg p-6 text-sm text-body">
+              No subjects added yet.
+            </div>
+          ) : (
+            <div class="space-y-3">
+              {subjects.map(sub => (
+                <details class="bg-canvas border border-hairline rounded-lg p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
+                  <summary class="flex justify-between items-center cursor-pointer select-none">
+                    <div>
+                      <span class="text-[10px] font-mono text-mute uppercase">{sub.universityName} &rsaquo; {sub.courseName} &rsaquo; {sub.semesterName}</span>
+                      <h3 class="font-semibold text-sm text-ink">{sub.name}</h3>
+                      {sub.description && (
+                        <p class="text-xs text-mute truncate max-w-[320px]">{sub.description}</p>
+                      )}
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-mute font-mono px-2 py-0.5 rounded bg-canvas-soft border border-hairline">Edit &darr;</span>
+                      <form 
+                        method="POST" 
+                        class="inline"
+                        data-confirm={`Are you sure you want to delete subject "${sub.name}"?`}
+                        data-confirm-title="Delete Subject"
+                        data-confirm-btn="Delete Subject"
+                        data-confirm-variant="danger"
+                        onclick="event.stopPropagation();"
+                      >
+                        <input type="hidden" name="action" value="delete-subject" />
+                        <input type="hidden" name="subject_id" value={sub.id} />
+                        <button 
+                          type="submit" 
+                          class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-error/20 bg-error-soft/50 text-error-deep hover:bg-error-soft transition-all cursor-pointer inline-flex items-center gap-1"
+                        >
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                          </svg>
+                          <span>Delete</span>
+                        </button>
+                      </form>
+                    </div>
+                  </summary>
+
+                  <form method="POST" class="mt-4 pt-3 border-t border-hairline space-y-3">
+                    <input type="hidden" name="action" value="edit-subject" />
+                    <input type="hidden" name="subject_id" value={sub.id} />
+                    <div>
+                      <label class="block font-mono text-[10px] uppercase text-mute mb-1 font-semibold">Semester, Course & University</label>
+                      <select name="semester_id" required class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-1.5 text-ink">
+                        {semesters.map(s => (
+                          <option value={s.id} selected={s.id === sub.semester_id}>{s.universityName} &rsaquo; {s.courseName} &rsaquo; {s.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-mono text-[10px] uppercase text-mute mb-1 font-semibold">Subject Name</label>
+                      <input type="text" name="name" value={sub.name} required class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-1.5 text-ink" />
+                    </div>
+                    <div>
+                      <label class="block font-mono text-[10px] uppercase text-mute mb-1 font-semibold">Description</label>
+                      <textarea name="description" required rows="2" class="w-full border border-hairline rounded bg-canvas text-xs px-3 py-1.5 text-ink">{sub.description}</textarea>
+                    </div>
+                    <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-ink text-on-primary shadow-lvl1 cursor-pointer">
+                      Save Subject
+                    </button>
+                  </form>
+                </details>
+              ))}
+            </div>
+          )}
         </div>
 
       </div>

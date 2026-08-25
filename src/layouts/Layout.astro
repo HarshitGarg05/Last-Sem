@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import ConfirmModal from "../components/ConfirmModal.astro";
 import ToastNotification from "../components/ToastNotification.astro";
+import Logo from "../components/Logo.astro";
 
 interface Breadcrumb {
   name: string;
@@ -44,8 +45,11 @@ const { user } = Astro.locals;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Anti-flash inline theme script -->
@@ -102,11 +106,7 @@ const { user } = Astro.locals;
           class="flex items-center gap-2 font-sans font-semibold tracking-tight text-lg text-ink hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2 rounded"
           aria-label="Last Sem Homepage"
         >
-          <svg class="w-5 h-5 text-link shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="currentColor"/>
-            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <Logo class="w-6 h-6 text-link shrink-0" />
           <span class="font-bold">Last Sem</span>
         </a>
 
@@ -269,7 +269,10 @@ const { user } = Astro.locals;
     <footer class="bg-canvas border-t border-hairline mt-auto">
       <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 md:py-16 grid grid-cols-2 md:grid-cols-4 gap-8">
         <div>
-          <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Last Sem</span>
+          <a href="/" class="flex items-center gap-2 mb-4 hover:opacity-90 transition-opacity">
+            <Logo class="w-5 h-5 text-link shrink-0" />
+            <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block">Last Sem</span>
+          </a>
           <ul class="space-y-2.5 text-sm text-body">
             <li><a href="/" class="hover:text-ink transition-colors focus:outline-none focus:underline">Home</a></li>
             <li><a href="/search" class="hover:text-ink transition-colors focus:outline-none focus:underline">Search Study Material</a></li>
