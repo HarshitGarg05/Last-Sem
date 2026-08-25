@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getDb } from "../../db/client";
+import { getSiteUrl, getBreadcrumbSchema, getDigitalDocumentSchema } from "../../lib/seo";
 
 const { slug } = Astro.params;
 const db = getDb(Astro.locals);
@@ -52,13 +53,30 @@ function formatBytes(bytes: number, decimals = 2) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
 }
 
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
+const currentCanonical = `${siteUrl}/resource/${resource.slug}`;
+
 const breadcrumbs = [
   { name: context.universityName, url: `/university/${context.universitySlug}` },
   { name: context.courseName, url: `/university/${context.universitySlug}/${context.courseSlug}` },
   { name: context.semesterName, url: `/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}` },
   { name: context.subjectName, url: `/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}/${context.subjectSlug}` },
-  { name: resource.title }
+  { name: resource.title, url: `/resource/${resource.slug}` }
 ];
+
+const resourceSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    getBreadcrumbSchema(breadcrumbs, siteUrl),
+    getDigitalDocumentSchema({
+      title: resource.title,
+      description: resource.description,
+      url: currentCanonical,
+      fileType: fileInfo ? fileInfo.file_type : "application/pdf",
+      datePublished: new Date(resource.created_at * 1000).toISOString(),
+    })
+  ]
+};
 
 const { user } = Astro.locals;
 const url = new URL(Astro.request.url);
@@ -66,9 +84,10 @@ const returnToPath = url.pathname + url.search;
 ---
 
 <Layout 
-  title={`${resource.title} (${resource.type}) | Last Sem`} 
-  description={`Download ${resource.title} (${resource.type}) for ${context.subjectName} under ${context.semesterName} at ${context.universityName} on Last Sem.`}
+  title={`${resource.title} - ${context.subjectName} ${context.universityName} | Last Sem`} 
+  description={`Download ${resource.title} (${resource.type}) for ${context.subjectName} in ${context.courseName} ${context.semesterName} at ${context.universityName} on Last Sem.`}
   breadcrumbs={breadcrumbs}
+  schema={resourceSchema}
 >
   <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
     <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
@@ -111,6 +130,7 @@ const returnToPath = url.pathname + url.search;
             {user ? (
               <a 
                 href={`/api/resources/${resource.id}/download`}
+                aria-label={`Download file ${fileInfo.file_name}`}
                 class="bg-primary hover:bg-ink text-on-primary text-sm font-semibold px-6 py-2.5 rounded-full cursor-pointer shadow-lvl2 transition-colors whitespace-nowrap"
               >
                 Download File
@@ -119,6 +139,7 @@ const returnToPath = url.pathname + url.search;
               <div class="flex flex-col gap-2 w-full sm:w-auto">
                 <a 
                   href={`/login?returnTo=${encodeURIComponent(returnToPath)}`}
+                  aria-label="Sign in with Google or GitHub to download this file"
                   class="bg-primary hover:bg-ink text-on-primary text-sm font-semibold px-6 py-2.5 rounded-full cursor-pointer shadow-lvl2 transition-colors text-center whitespace-nowrap"
                 >
                   Sign In to Download
@@ -138,19 +159,19 @@ const returnToPath = url.pathname + url.search;
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
             <span class="text-[10px] text-mute font-mono block">UNIVERSITY</span>
-            <a href={`/university/${context.universitySlug}`} class="text-sm text-link hover:text-link-deep font-medium">{context.universityName}</a>
+            <a href={`/university/${context.universitySlug}`} aria-label={`View ${context.universityName} study resources`} class="text-sm text-link hover:text-link-deep font-medium">{context.universityName}</a>
           </div>
           <div>
             <span class="text-[10px] text-mute font-mono block">COURSE / BRANCH</span>
-            <a href={`/university/${context.universitySlug}/${context.courseSlug}`} class="text-sm text-link hover:text-link-deep font-medium">{context.courseName}</a>
+            <a href={`/university/${context.universitySlug}/${context.courseSlug}`} aria-label={`View ${context.universityName} ${context.courseName} notes`} class="text-sm text-link hover:text-link-deep font-medium">{context.courseName}</a>
           </div>
           <div>
             <span class="text-[10px] text-mute font-mono block">SEMESTER</span>
-            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}`} class="text-sm text-link hover:text-link-deep font-medium">{context.semesterName}</a>
+            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}`} aria-label={`View ${context.semesterName} study material`} class="text-sm text-link hover:text-link-deep font-medium">{context.semesterName}</a>
           </div>
           <div>
             <span class="text-[10px] text-mute font-mono block">SUBJECT</span>
-            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}/${context.subjectSlug}`} class="text-sm text-link hover:text-link-deep font-medium">{context.subjectName}</a>
+            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}/${context.subjectSlug}`} aria-label={`View ${context.subjectName} resources`} class="text-sm text-link hover:text-link-deep font-medium">{context.subjectName}</a>
           </div>
         </div>
       </div>
@@ -167,6 +188,7 @@ const returnToPath = url.pathname + url.search;
             {related.map(res => (
               <a 
                 href={`/resource/${res.slug}`}
+                aria-label={`View related material: ${res.title}`}
                 class="block group"
               >
                 <span class="bg-canvas-soft border border-hairline px-1.5 py-0.5 rounded text-[8px] text-body uppercase font-mono inline-block mb-1">

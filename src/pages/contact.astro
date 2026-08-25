@@ -1,10 +1,20 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { getSiteUrl, getBreadcrumbSchema } from "../lib/seo";
+
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
+const breadcrumbs = [
+  { name: "Contact Support", url: "/contact" }
+];
+const breadcrumbSchema = getBreadcrumbSchema(breadcrumbs, siteUrl);
 ---
 
 <Layout
   title="Contact Support | Last Sem"
-  description="Reach out to the Last Sem support team for questions, suggestions, or university study material updates."
+  description="Reach out to the Last Sem support team for questions, study material suggestions, or content inquiries."
+  canonical={`${siteUrl}/contact`}
+  breadcrumbs={breadcrumbs}
+  schema={breadcrumbSchema}
 >
   <div
     class="mesh-gradient-bg border-b border-hairline py-16 md:py-24 text-center"

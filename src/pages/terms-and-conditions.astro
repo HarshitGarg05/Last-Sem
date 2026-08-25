@@ -1,8 +1,15 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { getSiteUrl } from "../lib/seo";
+
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
 ---
 
-<Layout title="Terms & Conditions | Last Sem" description="Review the terms and conditions for using Last Sem study resource platform.">
+<Layout
+  title="Terms & Conditions | Last Sem"
+  description="Review the terms and conditions for using Last Sem study resource platform."
+  canonical={`${siteUrl}/terms-and-conditions`}
+>
   <div class="border-b border-hairline bg-canvas py-12">
     <div class="max-w-[800px] w-full mx-auto px-4">
       <h1 class="text-3xl font-bold tracking-tight text-ink">Terms & Conditions</h1>

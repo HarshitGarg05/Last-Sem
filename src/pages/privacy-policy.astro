@@ -1,10 +1,14 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { getSiteUrl } from "../lib/seo";
+
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
 ---
 
 <Layout
   title="Privacy Policy | Last Sem"
   description="Read the Last Sem privacy policy regarding user authentication, cookies, and data retention."
+  canonical={`${siteUrl}/privacy-policy`}
 >
   <div class="border-b border-hairline bg-canvas py-12">
     <div class="max-w-[800px] w-full mx-auto px-4">

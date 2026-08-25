@@ -6,6 +6,9 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
+  devToolbar: {
+    enabled: false
+  },
   session: false,
   image: {
     service: {
@@ -25,6 +28,10 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      minify: 'esbuild',
+      cssMinify: true
+    },
     optimizeDeps: {
       exclude: ['@astrojs/cloudflare', 'astro']
     },

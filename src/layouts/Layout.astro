@@ -1,64 +1,106 @@
 ---
-import "../styles/global.css";
-import ConfirmModal from "../components/ConfirmModal.astro";
-import ToastNotification from "../components/ToastNotification.astro";
 import Logo from "../components/Logo.astro";
+import ToastNotification from "../components/ToastNotification.astro";
+import ConfirmModal from "../components/ConfirmModal.astro";
+import { getSiteUrl, getOrganizationSchema } from "../lib/seo";
+import "../styles/global.css";
 
-interface Breadcrumb {
-  name: string;
-  url?: string;
-}
-
-interface Props {
-  title: string;
-  description: string;
+export interface Props {
+  title?: string;
+  description?: string;
   canonical?: string;
-  ogType?: string;
-  ogImage?: string;
-  schema?: Record<string, any>;
-  breadcrumbs?: Breadcrumb[];
+  image?: string;
+  type?: string;
+  noindex?: boolean;
+  breadcrumbs?: Array<{ name: string; url: string }>;
+  schema?: Record<string, any> | Array<Record<string, any>>;
   toastMessage?: string;
   toastType?: "success" | "error" | "warning";
 }
 
 const {
-  title,
-  description,
+  title = "University Study Resources, Notes & Question Papers | Last Sem",
+  description = "Access lecture notes, previous year question papers, assignments, and syllabus guides organized by university, course, semester, and subject on Last Sem.",
   canonical,
-  ogType = "website",
-  ogImage = "/og-image.jpg",
+  image = "/favicon.svg",
+  type = "website",
+  noindex = false,
+  breadcrumbs = [],
   schema,
-  breadcrumbs,
   toastMessage,
-  toastType = "success"
+  toastType = "success",
 } = Astro.props;
 
-const url = new URL(Astro.request.url);
-const currentUrl = canonical || url.href;
-
-// Access authenticated user from Astro locals
+// Access user session from locals
 const { user } = Astro.locals;
+
+// Site URL calculation
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
+
+// Canonical URL resolution
+const currentPath = Astro.url.pathname;
+const canonicalUrl = canonical || `${siteUrl}${currentPath === "/" ? "" : currentPath}`;
+
+// Default Organization Schema
+const defaultOrganizationSchema = getOrganizationSchema(siteUrl);
+
+// Image URL calculation
+const ogImageUrl = image.startsWith("http") ? image : `${siteUrl}${image.startsWith("/") ? image : `/${image}`}`;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=2" sizes="96x96" />
-    <link rel="shortcut icon" href="/favicon.ico?v=2" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Anti-flash inline theme script -->
+    <!-- Resource Hints for performance -->
+    <link rel="dns-prefetch" href="https://ui-avatars.com" />
+    <link rel="preconnect" href="https://ui-avatars.com" crossorigin />
+
+    <!-- Primary Meta Tags -->
+    <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex, follow" />
+    ) : (
+      <meta name="robots" content="index, follow" />
+    )}
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Last Sem" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalUrl} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Schema.org JSON-LD -->
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(defaultOrganizationSchema)} />
+    {schema && (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+    )}
+
+    <!-- Early Theme Script to avoid FOUC -->
     <script is:inline>
       (function() {
         try {
-          var theme = localStorage.getItem('theme');
-          var isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (isDark) {
+          var savedTheme = localStorage.getItem('theme');
+          var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');
@@ -66,35 +108,10 @@ const { user } = Astro.locals;
         } catch (e) {}
       })();
     </script>
-    
-    <!-- Primary Meta Tags -->
-    <title>{title.includes("Last Sem") ? title : `${title} | Last Sem`}</title>
-    <meta name="title" content={title.includes("Last Sem") ? title : `${title} | Last Sem`} />
-    <meta name="description" content={description} />
-    <link rel="canonical" href={currentUrl} />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={currentUrl} />
-    <meta property="og:title" content={title.includes("Last Sem") ? title : `${title} | Last Sem`} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage.startsWith("http") ? ogImage : new URL(ogImage, url.origin).href} />
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={currentUrl} />
-    <meta property="twitter:title" content={title.includes("Last Sem") ? title : `${title} | Last Sem`} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={ogImage.startsWith("http") ? ogImage : new URL(ogImage, url.origin).href} />
-
-    <!-- Schema.org JSON-LD -->
-    {schema && (
-      <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
-    )}
   </head>
   <body 
-    class="flex flex-col min-h-screen bg-canvas-soft text-ink antialiased"
-    data-toast-message={toastMessage || undefined}
+    class="min-h-screen bg-canvas text-ink flex flex-col font-sans antialiased selection:bg-link-bg-soft selection:text-link"
+    data-toast-message={toastMessage}
     data-toast-type={toastType}
   >
     <!-- Header -->
@@ -112,9 +129,9 @@ const { user } = Astro.locals;
 
         <!-- Desktop Navigation Links -->
         <nav class="hidden md:flex items-center gap-2 text-sm font-medium">
-          <a href="/search" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">Search</a>
-          <a href="/search" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">Browse</a>
-          <a href="/about" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">About</a>
+          <a href="/search" aria-label="Search university study resources" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">Search</a>
+          <a href="/search" aria-label="Browse university study materials" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">Browse</a>
+          <a href="/about" aria-label="About Last Sem platform" class="text-body hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-canvas-soft-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">About</a>
           
           <!-- Single Compact Theme Toggle Button -->
           <button 
@@ -139,6 +156,7 @@ const { user } = Astro.locals;
               {user.isAdmin && (
                 <a 
                   href="/admin/dashboard" 
+                  aria-label="Open admin dashboard"
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black hover:bg-zinc-800 text-white font-semibold text-xs transition-all shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link"
                 >
                   <svg class="w-3.5 h-3.5 shrink-0 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -147,11 +165,15 @@ const { user } = Astro.locals;
                   <span>Admin Dashboard</span>
                 </a>
               )}
-              <a href="/profile" class="flex items-center gap-2 hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-link rounded-full">
+              <a href="/profile" aria-label="View student profile" class="flex items-center gap-2 hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-link rounded-full">
                 {user.avatarUrl ? (
                   <img 
                     src={user.avatarUrl} 
-                    alt={user.name} 
+                    alt={`${user.name} avatar`}
+                    width="28"
+                    height="28"
+                    loading="eager"
+                    decoding="async"
                     class="w-7 h-7 rounded-full border border-hairline object-cover shadow-lvl1" 
                     onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=' + encodeURIComponent(this.alt) + '&background=6366f1&color=fff&size=64';"
                   />
@@ -165,13 +187,13 @@ const { user } = Astro.locals;
                 <span class="text-body max-w-[100px] truncate text-xs font-semibold">{user.name}</span>
               </a>
               <form action="/api/auth/logout" method="POST" class="inline">
-                <button type="submit" class="text-mute hover:text-ink transition-colors text-xs py-1 px-2.5 border border-hairline rounded-full bg-canvas cursor-pointer hover:bg-canvas-soft shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">
+                <button type="submit" aria-label="Sign out of your account" class="text-error-deep hover:text-error transition-colors text-xs py-1 px-3 border border-error/30 rounded-full bg-error-soft/40 hover:bg-error-soft/70 cursor-pointer shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-error font-medium">
                   Sign Out
                 </button>
               </form>
             </div>
           ) : (
-            <a href="/login" class="text-body hover:text-ink transition-colors border border-hairline rounded-full px-3.5 py-1 bg-canvas hover:bg-canvas-soft transition-all ml-2 text-xs font-semibold shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">
+            <a href="/login" aria-label="Sign in to your account" class="text-body hover:text-ink transition-colors border border-hairline rounded-full px-3.5 py-1 bg-canvas hover:bg-canvas-soft transition-all ml-2 text-xs font-semibold shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link">
               Sign In
             </a>
           )}
@@ -179,6 +201,19 @@ const { user } = Astro.locals;
 
         <!-- Mobile Header Controls -->
         <div class="flex items-center gap-2 md:hidden">
+          {user && user.isAdmin && (
+            <a 
+              href="/admin/dashboard" 
+              aria-label="Open admin dashboard"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary hover:bg-ink text-on-primary font-semibold text-xs transition-all shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-link"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0 text-on-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+              <span>Admin</span>
+            </a>
+          )}
+
           <!-- Compact Theme Toggle Button (Mobile) -->
           <button 
             type="button" 
@@ -214,35 +249,24 @@ const { user } = Astro.locals;
       <!-- Mobile Navigation Drawer -->
       <div id="mobile-menu-drawer" class="hidden md:hidden fixed inset-x-0 top-[64px] bg-canvas border-b border-hairline shadow-lvl4 p-4 z-30 space-y-3">
         <nav class="flex flex-col space-y-2 text-sm font-medium">
-          <a href="/search" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">Search</a>
-          <a href="/search" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">Browse</a>
-          <a href="/about" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">About</a>
+          <a href="/search" aria-label="Search study resources" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">Search</a>
+          <a href="/search" aria-label="Browse study materials" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">Browse</a>
+          <a href="/about" aria-label="About Last Sem platform" class="text-body hover:text-ink px-3 py-2 rounded-md hover:bg-canvas-soft-2 transition-colors">About</a>
           
           {user ? (
             <div class="pt-2 border-t border-hairline space-y-2">
-              {user.isAdmin && (
-                <a 
-                  href="/admin/dashboard" 
-                  class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-black text-white font-semibold text-xs shadow-lvl1"
-                >
-                  <svg class="w-4 h-4 shrink-0 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                  </svg>
-                  <span>Admin Dashboard</span>
-                </a>
-              )}
-              <a href="/profile" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-canvas-soft-2 text-body font-semibold">
+              <a href="/profile" aria-label="View user profile" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-canvas-soft-2 text-body font-semibold">
                 <span class="truncate">{user.name} (Profile)</span>
               </a>
-              <form action="/api/auth/logout" method="POST" class="w-full">
-                <button type="submit" class="w-full text-left text-error px-3 py-2 rounded-md hover:bg-error-soft/30 font-medium">
+              <form action="/api/auth/logout" method="POST" class="pt-1">
+                <button type="submit" aria-label="Sign out of your account" class="inline-flex items-center text-error-deep hover:text-error transition-colors text-xs py-1.5 px-3.5 border border-error/30 rounded-full bg-error-soft/40 hover:bg-error-soft/70 cursor-pointer shadow-lvl1 focus:outline-none focus-visible:ring-2 focus-visible:ring-error font-medium">
                   Sign Out
                 </button>
               </form>
             </div>
           ) : (
             <div class="pt-2 border-t border-hairline">
-              <a href="/login" class="block text-center bg-primary text-on-primary font-semibold py-2 px-4 rounded-full text-xs shadow-lvl2">
+              <a href="/login" aria-label="Sign in to your account" class="block text-center bg-primary text-on-primary font-semibold py-2 px-4 rounded-full text-xs shadow-lvl2">
                 Sign In
               </a>
             </div>
@@ -251,19 +275,19 @@ const { user } = Astro.locals;
       </div>
     </header>
 
-    <!-- Breadcrumbs Section -->
-    {breadcrumbs && breadcrumbs.length > 0 && (
-      <div class="bg-canvas border-b border-hairline py-2">
+    <!-- Sub-header Breadcrumb Navigation -->
+    {breadcrumbs.length > 0 && (
+      <div class="bg-canvas/60 backdrop-blur-md border-b border-hairline py-2.5">
         <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
-          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-mute font-mono">
-            <a href="/" class="hover:text-ink transition-colors focus:outline-none focus:underline">home</a>
-            {breadcrumbs.map((crumb, idx) => (
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-mute font-mono overflow-x-auto whitespace-nowrap scrollbar-none">
+            <a href="/" aria-label="Go to Last Sem homepage" class="hover:text-ink transition-colors focus:outline-none focus:underline">home</a>
+            {breadcrumbs.map((crumb) => (
               <>
-                <span>/</span>
-                {crumb.url && idx < breadcrumbs.length - 1 ? (
-                  <a href={crumb.url} class="hover:text-ink transition-colors focus:outline-none focus:underline">{crumb.name.toLowerCase()}</a>
+                <span class="text-hairline-strong select-none">/</span>
+                {crumb.url ? (
+                  <a href={crumb.url} aria-label={`Go to ${crumb.name}`} class="hover:text-ink transition-colors focus:outline-none focus:underline">{crumb.name.toLowerCase()}</a>
                 ) : (
-                  <span class="text-body font-normal">{crumb.name.toLowerCase()}</span>
+                  <span class="text-ink font-medium select-none">{crumb.name.toLowerCase()}</span>
                 )}
               </>
             ))}
@@ -281,35 +305,35 @@ const { user } = Astro.locals;
     <footer class="bg-canvas border-t border-hairline mt-auto">
       <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 md:py-16 grid grid-cols-1 sm:grid-cols-3 gap-8">
         <div>
-          <a href="/" class="flex items-center gap-2 mb-4 hover:opacity-90 transition-opacity">
+          <a href="/" aria-label="Last Sem Homepage" class="flex items-center gap-2 mb-4 hover:opacity-90 transition-opacity">
             <Logo class="w-5 h-5 text-link shrink-0" />
             <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block">Last Sem</span>
           </a>
           <ul class="space-y-2.5 text-sm text-body">
-            <li><a href="/" class="hover:text-ink transition-colors focus:outline-none focus:underline">Home</a></li>
-            <li><a href="/search" class="hover:text-ink transition-colors focus:outline-none focus:underline">Search Study Material</a></li>
-            <li><a href="/about" class="hover:text-ink transition-colors focus:outline-none focus:underline">About Us</a></li>
-            <li><a href="/contact" class="hover:text-ink transition-colors focus:outline-none focus:underline">Contact Us</a></li>
+            <li><a href="/" aria-label="Go to Last Sem homepage" class="hover:text-ink transition-colors focus:outline-none focus:underline">Home</a></li>
+            <li><a href="/search" aria-label="Search all university study materials" class="hover:text-ink transition-colors focus:outline-none focus:underline">Search Study Material</a></li>
+            <li><a href="/about" aria-label="Learn more about Last Sem platform" class="hover:text-ink transition-colors focus:outline-none focus:underline">About Us</a></li>
+            <li><a href="/contact" aria-label="Contact Last Sem support desk" class="hover:text-ink transition-colors focus:outline-none focus:underline">Contact Us</a></li>
           </ul>
         </div>
         <div>
           <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Resources</span>
           <ul class="space-y-2.5 text-sm text-body">
-            <li><a href="/search?type=Notes" class="hover:text-ink transition-colors focus:outline-none focus:underline">Lecture Notes</a></li>
-            <li><a href="/search?type=Previous+Year+Papers" class="hover:text-ink transition-colors focus:outline-none focus:underline">Previous Year Papers</a></li>
-            <li><a href="/search?type=Assignments" class="hover:text-ink transition-colors focus:outline-none focus:underline">Assignments</a></li>
-            <li><a href="/search?type=Syllabus" class="hover:text-ink transition-colors focus:outline-none focus:underline">Syllabus</a></li>
+            <li><a href="/search?type=Notes" aria-label="Browse lecture notes" class="hover:text-ink transition-colors focus:outline-none focus:underline">Lecture Notes</a></li>
+            <li><a href="/search?type=Previous+Year+Papers" aria-label="Browse previous year question papers" class="hover:text-ink transition-colors focus:outline-none focus:underline">Previous Year Papers</a></li>
+            <li><a href="/search?type=Assignments" aria-label="Browse assignments" class="hover:text-ink transition-colors focus:outline-none focus:underline">Assignments</a></li>
+            <li><a href="/search?type=Syllabus" aria-label="Browse syllabus guidelines" class="hover:text-ink transition-colors focus:outline-none focus:underline">Syllabus</a></li>
           </ul>
         </div>
         <div>
           <span class="font-mono text-xs uppercase tracking-wider text-ink font-semibold block mb-4">Legal & Account</span>
           <ul class="space-y-2.5 text-sm text-body">
-            <li><a href="/privacy-policy" class="hover:text-ink transition-colors focus:outline-none focus:underline">Privacy Policy</a></li>
-            <li><a href="/terms-and-conditions" class="hover:text-ink transition-colors focus:outline-none focus:underline">Terms of Service</a></li>
+            <li><a href="/privacy-policy" aria-label="Read our privacy policy" class="hover:text-ink transition-colors focus:outline-none focus:underline">Privacy Policy</a></li>
+            <li><a href="/terms-and-conditions" aria-label="Read our terms of service" class="hover:text-ink transition-colors focus:outline-none focus:underline">Terms of Service</a></li>
             {user ? (
-              <li><a href="/profile" class="hover:text-ink transition-colors focus:outline-none focus:underline">My Profile</a></li>
+              <li><a href="/profile" aria-label="View user profile" class="hover:text-ink transition-colors focus:outline-none focus:underline">My Profile</a></li>
             ) : (
-              <li><a href="/login" class="hover:text-ink transition-colors focus:outline-none focus:underline">Sign In</a></li>
+              <li><a href="/login" aria-label="Sign in to your account" class="hover:text-ink transition-colors focus:outline-none focus:underline">Sign In</a></li>
             )}
           </ul>
         </div>

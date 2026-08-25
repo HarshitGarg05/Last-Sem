@@ -1,6 +1,7 @@
 ---
 import Layout from "../../../../layouts/Layout.astro";
 import { getDb } from "../../../../db/client";
+import { getSiteUrl, getBreadcrumbSchema } from "../../../../lib/seo";
 
 const { university: univSlug, course: courseSlug, semester: semesterSlug } = Astro.params;
 const db = getDb(Astro.locals);
@@ -50,19 +51,22 @@ if (!university || !course || !semester) {
   return Astro.redirect("/404");
 }
 
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
 const breadcrumbs = [
   { name: university.name, url: `/university/${university.slug}` },
   { name: course.name, url: `/university/${university.slug}/${course.slug}` },
-  { name: semester.name }
+  { name: semester.name, url: `/university/${university.slug}/${course.slug}/${semester.slug}` }
 ];
+const breadcrumbSchema = getBreadcrumbSchema(breadcrumbs, siteUrl);
 
 const { user } = Astro.locals;
 ---
 
 <Layout 
-  title={`${semester.name} (${course.name}) Notes - ${university.name} | Last Sem`} 
-  description={`Find subjects and study materials for ${semester.name} of ${course.name} at ${university.name} on Last Sem.`}
+  title={`${university.name} ${course.name} ${semester.name} Study Material | Last Sem`} 
+  description={`Get ${university.name} ${course.name} ${semester.name} lecture notes, previous year question papers, subject study material, and assignments on Last Sem.`}
   breadcrumbs={breadcrumbs}
+  schema={breadcrumbSchema}
 >
   <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
     <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -77,6 +81,7 @@ const { user } = Astro.locals;
         <div class="flex items-center gap-2 bg-canvas/90 backdrop-blur border border-hairline rounded-lg p-2.5 shadow-lvl1">
           <a 
             href="/admin/dashboard" 
+            aria-label="Edit semester in Admin Dashboard"
             class="px-3 py-1.5 rounded-full text-xs font-semibold border border-link/20 bg-link-bg-soft/40 text-link hover:bg-link-bg-soft/70 transition-all inline-flex items-center gap-1"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -97,6 +102,7 @@ const { user } = Astro.locals;
             <input type="hidden" name="semester_id" value={semester.id} />
             <button 
               type="submit" 
+              aria-label={`Delete ${semester.name}`}
               class="px-3 py-1.5 rounded-full text-xs font-semibold border border-error/20 bg-error-soft/50 text-error-deep hover:bg-error-soft transition-all cursor-pointer inline-flex items-center gap-1"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -128,6 +134,7 @@ const { user } = Astro.locals;
           {subjects.map(sub => (
             <a 
               href={`/university/${university.slug}/${course.slug}/${semester.slug}/${sub.slug}`} 
+              aria-label={`Explore ${sub.name} notes and exam papers`}
               class="group block bg-canvas border border-hairline rounded-lg p-4 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
             >
               <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors mb-1">
@@ -156,6 +163,7 @@ const { user } = Astro.locals;
           {resources.map(res => (
             <a 
               href={`/resource/${res.resourceSlug}`} 
+              aria-label={`View resource: ${res.title} (${res.type})`}
               class="group block bg-canvas border border-hairline rounded-lg p-5 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
             >
               <div class="flex items-center gap-2 mb-1.5">

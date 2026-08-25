@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getDb } from "../../db/client";
+import { getSiteUrl, getBreadcrumbSchema } from "../../lib/seo";
 
 const { university: univSlug } = Astro.params;
 const db = getDb(Astro.locals);
@@ -39,27 +40,31 @@ if (!university) {
   return Astro.redirect("/404");
 }
 
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
 const breadcrumbs = [
-  { name: university.name }
+  { name: university.name, url: `/university/${university.slug}` }
 ];
+const breadcrumbSchema = getBreadcrumbSchema(breadcrumbs, siteUrl);
+
 // Access user from locals
 const { user } = Astro.locals;
 ---
 
 <Layout 
-  title={`${university.name} Notes & Study Material | Last Sem`} 
-  description={`Browse courses, semesters, and subjects at ${university.name}. Find lecture notes, previous year question papers, and assignments.`}
+  title={`${university.name} Study Resources | Last Sem`} 
+  description={`Find ${university.name} study resources, lecture notes, previous year question papers, assignments, and syllabus for all courses and semesters on Last Sem.`}
   breadcrumbs={breadcrumbs}
+  schema={breadcrumbSchema}
 >
   <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
     <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center gap-6 justify-between">
       <div class="flex items-start gap-4">
         {university.logo_url && (
-          <img src={university.logo_url} alt={university.name} class="w-20 h-20 rounded-md object-contain p-1 border border-hairline bg-canvas shrink-0 shadow-lvl1" />
+          <img src={university.logo_url} alt={`${university.name} official logo`} class="w-20 h-20 rounded-md object-contain p-1 border border-hairline bg-canvas shrink-0 shadow-lvl1" />
         )}
         <div>
           <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-1">University</span>
-          <h1 class="text-3xl font-bold tracking-tight text-ink mb-2">{university.name}</h1>
+          <h1 class="text-3xl font-bold tracking-tight text-ink mb-2">{university.name} Study Resources</h1>
           <p class="text-sm md:text-base text-body max-w-[600px]">{university.description}</p>
         </div>
       </div>
@@ -68,6 +73,7 @@ const { user } = Astro.locals;
         <div class="flex items-center gap-2 bg-canvas/90 backdrop-blur border border-hairline rounded-lg p-2.5 shadow-lvl1">
           <a 
             href="/admin/dashboard" 
+            aria-label="Edit university in Admin Dashboard"
             class="px-3 py-1.5 rounded-full text-xs font-semibold border border-link/20 bg-link-bg-soft/40 text-link hover:bg-link-bg-soft/70 transition-all inline-flex items-center gap-1"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,6 +94,7 @@ const { user } = Astro.locals;
             <input type="hidden" name="university_id" value={university.id} />
             <button 
               type="submit" 
+              aria-label={`Delete ${university.name}`}
               class="px-3 py-1.5 rounded-full text-xs font-semibold border border-error/20 bg-error-soft/50 text-error-deep hover:bg-error-soft transition-all cursor-pointer inline-flex items-center gap-1"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -103,49 +110,63 @@ const { user } = Astro.locals;
 
   <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
     <!-- Courses (8 cols) -->
-    <div class="lg:col-span-8">
-      <div class="mb-6">
-        <h2 class="text-xl font-bold text-ink">Available Courses</h2>
-        <p class="text-xs text-mute mt-1">Select a course to view semester-wise study material.</p>
+    <div class="lg:col-span-8 space-y-10">
+      <div>
+        <div class="mb-6">
+          <h2 class="text-xl font-bold text-ink">Available Courses</h2>
+          <p class="text-xs text-mute mt-1">Select a degree program to view semester-wise study material.</p>
+        </div>
+
+        {courses.length === 0 ? (
+          <div class="bg-canvas border border-hairline rounded-lg p-8 text-center text-body">
+            No courses have been added under this university yet.
+          </div>
+        ) : (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {courses.map(course => (
+              <a 
+                href={`/university/${university.slug}/${course.slug}`} 
+                aria-label={`Explore ${university.name} ${course.name} notes and resources`}
+                class="group block bg-canvas border border-hairline rounded-lg p-5 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
+              >
+                <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors mb-1">
+                  {university.name} {course.name} Notes
+                </h3>
+                <p class="text-xs text-body line-clamp-2">{course.description}</p>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
 
-      {courses.length === 0 ? (
-        <div class="bg-canvas border border-hairline rounded-lg p-8 text-center text-body">
-          No courses have been added under this university yet.
-        </div>
-      ) : (
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {courses.map(course => (
-            <a 
-              href={`/university/${university.slug}/${course.slug}`} 
-              class="group block bg-canvas border border-hairline rounded-lg p-5 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
-            >
-              <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors mb-1">
-                {course.name}
-              </h3>
-              <p class="text-xs text-body line-clamp-2">{course.description}</p>
-            </a>
-          ))}
-        </div>
-      )}
+      <!-- University Overview SEO Section -->
+      <div class="bg-canvas border border-hairline rounded-xl p-6 md:p-8 shadow-lvl1 space-y-4">
+        <h2 class="text-lg font-bold text-ink">
+          About {university.name} Study Materials & Exam Resources
+        </h2>
+        <p class="text-xs md:text-sm text-body leading-relaxed">
+          Access comprehensive academic resources tailored to <strong>{university.name}</strong>. Students can explore semester-wise lecture notes, previous year exam question papers, subject syllabi, and assignment guidelines organized by degree program. Select your course above to locate unit-wise study materials for exam preparation.
+        </p>
+      </div>
     </div>
 
     <!-- Recent Uploads Sidebar (4 cols) -->
     <div class="lg:col-span-4">
       <div class="mb-6">
         <h2 class="text-xl font-bold text-ink">Recent Additions</h2>
-        <p class="text-xs text-mute mt-1">Latest study resources for this university.</p>
+        <p class="text-xs text-mute mt-1">Latest study resources for {university.name}.</p>
       </div>
 
       {recents.length === 0 ? (
         <div class="bg-canvas border border-hairline rounded-lg p-6 text-sm text-body">
-          No resources uploaded yet.
+          No resources uploaded yet for {university.name}.
         </div>
       ) : (
         <div class="space-y-3">
           {recents.map(res => (
             <a 
               href={`/resource/${res.resourceSlug}`} 
+              aria-label={`View resource: ${res.title}`}
               class="group block bg-canvas border border-hairline rounded-lg p-4 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
             >
               <span class="bg-canvas-soft border border-hairline px-2 py-0.5 rounded text-[9px] text-body uppercase font-mono mb-1 inline-block">

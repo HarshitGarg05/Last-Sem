@@ -9,7 +9,7 @@
     --primary: #171717;
     --on-primary: #ffffff;
     --body: #3b3b3b;
-    --mute: #595959;
+    --mute: #4a4a4a;
     --hairline: #ebebeb;
     --hairline-strong: #8c8c8c;
     --link: #0070f3;
@@ -92,9 +92,23 @@
 }
 
 body {
+  background: radial-gradient(at 25% 15%, hsla(195, 90%, 70%, 0.28) 0px, transparent 55%),
+              radial-gradient(at 85% 25%, hsla(270, 90%, 73%, 0.28) 0px, transparent 55%),
+              radial-gradient(at 50% 70%, hsla(330, 90%, 72%, 0.28) 0px, transparent 55%),
+              radial-gradient(at 10% 85%, hsla(35, 90%, 72%, 0.22) 0px, transparent 50%);
   background-color: var(--canvas-soft);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
+}
+
+html.dark body {
+  background: radial-gradient(at 25% 15%, hsla(195, 85%, 40%, 0.28) 0px, transparent 55%),
+              radial-gradient(at 85% 25%, hsla(270, 85%, 45%, 0.28) 0px, transparent 55%),
+              radial-gradient(at 50% 70%, hsla(330, 85%, 42%, 0.28) 0px, transparent 55%),
+              radial-gradient(at 10% 85%, hsla(35, 85%, 40%, 0.22) 0px, transparent 50%);
+  background-color: var(--canvas);
+  background-attachment: fixed;
 }
 
 /* Custom shadow utilities matching Level 1 to Level 5 of DESIGN.md */
@@ -138,19 +152,7 @@ html.dark .shadow-lvl5 {
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.4), 0px 12px 24px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
-/* Accent mesh gradient styling */
+/* Accent mesh gradient utility */
 .mesh-gradient-bg {
-  background: radial-gradient(at 27% 37%, hsla(190, 80%, 75%, 0.25) 0px, transparent 50%),
-              radial-gradient(at 97% 21%, hsla(240, 80%, 75%, 0.25) 0px, transparent 50%),
-              radial-gradient(at 52% 99%, hsla(330, 80%, 75%, 0.25) 0px, transparent 50%),
-              radial-gradient(at 10% 29%, hsla(30, 80%, 75%, 0.2) 0px, transparent 50%);
-  background-color: var(--canvas);
-}
-
-html.dark .mesh-gradient-bg {
-  background: radial-gradient(at 27% 37%, hsla(190, 80%, 30%, 0.25) 0px, transparent 50%),
-              radial-gradient(at 97% 21%, hsla(240, 80%, 30%, 0.25) 0px, transparent 50%),
-              radial-gradient(at 52% 99%, hsla(330, 80%, 30%, 0.25) 0px, transparent 50%),
-              radial-gradient(at 10% 29%, hsla(30, 80%, 30%, 0.2) 0px, transparent 50%);
-  background-color: var(--canvas);
+  background: transparent;
 }

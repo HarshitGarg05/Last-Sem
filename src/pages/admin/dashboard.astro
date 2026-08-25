@@ -238,7 +238,7 @@ if (Astro.request.method === "POST") {
         const newStatus = currentStatus ? 0 : 1;
         await db.prepare("UPDATE resources SET is_published = ?, updated_at = ? WHERE id = ?")
           .bind(newStatus, Date.now(), resId).run();
-        successMessage = `Resource status updated to ${newStatus ? "PUBLISHED" : "DRAFT"}.`;
+        successMessage = `Resource status updated to ${newStatus ? "published" : "draft"}.`;
       }
 
       else if (action === "delete-resource") {
@@ -526,25 +526,25 @@ if (db) {
           ) : (
             <div class="space-y-3">
               {universities.map(u => (
-                <details class="bg-canvas border border-hairline rounded-lg p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
-                  <summary class="flex justify-between items-center cursor-pointer select-none">
-                    <div class="flex items-center gap-3">
+                <details class="bg-canvas border border-hairline rounded-lg p-3 sm:p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
+                  <summary class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer select-none">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
                       {u.logo_url ? (
                         <img src={u.logo_url} alt={u.name} class="w-8 h-8 rounded object-contain p-0.5 border border-hairline shrink-0 bg-canvas-soft-2" />
                       ) : (
-                        <div class="w-8 h-8 rounded bg-canvas-soft-2 border border-hairline flex items-center justify-center font-bold text-xs text-mute">
+                        <div class="w-8 h-8 rounded bg-canvas-soft-2 border border-hairline flex items-center justify-center font-bold text-xs text-mute shrink-0">
                           🏛️
                         </div>
                       )}
-                      <div>
-                        <a href={`/university/${u.slug}`} class="font-semibold text-sm text-ink hover:text-link transition-colors">
+                      <div class="min-w-0 flex-1">
+                        <a href={`/university/${u.slug}`} class="font-semibold text-sm text-ink hover:text-link transition-colors block truncate">
                           {u.name}
                         </a>
-                        <p class="text-xs text-mute truncate max-w-[320px]">{u.description}</p>
+                        <p class="text-xs text-mute truncate">{u.description}</p>
                       </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto pt-1 sm:pt-0">
                       <span class="text-xs text-mute font-mono px-2 py-0.5 rounded bg-canvas-soft border border-hairline">Edit &darr;</span>
                       <form 
                         method="POST" 
@@ -611,14 +611,14 @@ if (db) {
           ) : (
             <div class="space-y-3">
               {courses.map(c => (
-                <details class="bg-canvas border border-hairline rounded-lg p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
-                  <summary class="flex justify-between items-center cursor-pointer select-none">
-                    <div>
-                      <span class="text-[10px] font-mono text-mute uppercase">{c.universityName}</span>
-                      <h3 class="font-semibold text-sm text-ink">{c.name}</h3>
+                <details class="bg-canvas border border-hairline rounded-lg p-3 sm:p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
+                  <summary class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer select-none">
+                    <div class="min-w-0 flex-1">
+                      <span class="text-[10px] font-mono text-mute uppercase block truncate">{c.universityName}</span>
+                      <h3 class="font-semibold text-sm text-ink truncate">{c.name}</h3>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto pt-1 sm:pt-0">
                       <span class="text-xs text-mute font-mono px-2 py-0.5 rounded bg-canvas-soft border border-hairline">Edit &darr;</span>
                       <form 
                         method="POST" 
@@ -686,14 +686,14 @@ if (db) {
           ) : (
             <div class="space-y-3">
               {semesters.map(s => (
-                <details class="bg-canvas border border-hairline rounded-lg p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
-                  <summary class="flex justify-between items-center cursor-pointer select-none">
-                    <div>
-                      <span class="text-[10px] font-mono text-mute uppercase">{s.universityName} &rsaquo; {s.courseName}</span>
-                      <h3 class="font-semibold text-sm text-ink">{s.name}</h3>
+                <details class="bg-canvas border border-hairline rounded-lg p-3 sm:p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
+                  <summary class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer select-none">
+                    <div class="min-w-0 flex-1">
+                      <span class="text-[10px] font-mono text-mute uppercase block truncate">{s.universityName} &rsaquo; {s.courseName}</span>
+                      <h3 class="font-semibold text-sm text-ink truncate">{s.name}</h3>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto pt-1 sm:pt-0">
                       <span class="text-xs text-mute font-mono px-2 py-0.5 rounded bg-canvas-soft border border-hairline">Edit &darr;</span>
                       <form 
                         method="POST" 
@@ -757,17 +757,17 @@ if (db) {
           ) : (
             <div class="space-y-3">
               {subjects.map(sub => (
-                <details class="bg-canvas border border-hairline rounded-lg p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
-                  <summary class="flex justify-between items-center cursor-pointer select-none">
-                    <div>
-                      <span class="text-[10px] font-mono text-mute uppercase">{sub.universityName} &rsaquo; {sub.courseName} &rsaquo; {sub.semesterName}</span>
-                      <h3 class="font-semibold text-sm text-ink">{sub.name}</h3>
+                <details class="bg-canvas border border-hairline rounded-lg p-3 sm:p-4 transition-all [&_summary::-webkit-details-marker]:hidden">
+                  <summary class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer select-none">
+                    <div class="min-w-0 flex-1">
+                      <span class="text-[10px] font-mono text-mute uppercase block truncate">{sub.universityName} &rsaquo; {sub.courseName} &rsaquo; {sub.semesterName}</span>
+                      <h3 class="font-semibold text-sm text-ink truncate">{sub.name}</h3>
                       {sub.description && (
-                        <p class="text-xs text-mute truncate max-w-[320px]">{sub.description}</p>
+                        <p class="text-xs text-mute truncate">{sub.description}</p>
                       )}
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto pt-1 sm:pt-0">
                       <span class="text-xs text-mute font-mono px-2 py-0.5 rounded bg-canvas-soft border border-hairline">Edit &darr;</span>
                       <form 
                         method="POST" 
@@ -953,22 +953,22 @@ if (db) {
 
           <div class="space-y-3">
             {admins.map(adm => (
-              <div class="p-2.5 bg-canvas-soft rounded border border-hairline text-xs space-y-2">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2 truncate">
-                    <span class="w-2 h-2 rounded-full bg-link"></span>
-                    <span class="font-mono text-ink truncate font-medium">{adm.email}</span>
+              <div class="p-3 bg-canvas-soft rounded-lg border border-hairline text-xs space-y-2 relative">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0 flex-1 flex-wrap">
+                    <span class="w-2 h-2 rounded-full bg-link shrink-0"></span>
+                    <span class="font-mono text-ink font-medium truncate max-w-full">{adm.email}</span>
                     {adm.email === 'support.lastsem@gmail.com' && (
-                      <span class="text-[9px] font-mono bg-link-bg-soft/50 text-link px-1.5 py-0.5 rounded uppercase font-semibold">Primary</span>
+                      <span class="text-[9px] font-mono bg-link-bg-soft/50 text-link px-1.5 py-0.5 rounded uppercase font-semibold shrink-0">Primary</span>
                     )}
                   </div>
-                  <div class="flex items-center gap-3">
+                  <div class="flex items-center gap-3 shrink-0 self-end sm:self-auto pt-1 sm:pt-0">
                     {(isPrimaryAdmin || adm.email.toLowerCase() === currentUserEmail) && (
-                      <details class="inline-block [&_summary::-webkit-details-marker]:hidden">
+                      <details class="relative inline-block [&_summary::-webkit-details-marker]:hidden">
                         <summary class="text-link hover:text-link-deep text-[11px] font-mono hover:underline cursor-pointer select-none">
                           Password
                         </summary>
-                        <form method="POST" class="mt-2 p-3 bg-canvas border border-hairline rounded shadow-lvl2 space-y-2 text-left w-64 absolute right-6 z-10">
+                        <form method="POST" class="mt-2 p-3 bg-canvas border border-hairline rounded shadow-lvl2 space-y-2 text-left w-64 max-w-[calc(100vw-3rem)] absolute right-0 z-20">
                           <input type="hidden" name="action" value="change-admin-password" />
                           <input type="hidden" name="admin_id" value={adm.id} />
                           <input type="hidden" name="admin_email" value={adm.email} />

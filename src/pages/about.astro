@@ -1,41 +1,102 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { getSiteUrl, getBreadcrumbSchema } from "../lib/seo";
+
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
+const breadcrumbs = [
+  { name: "About Us", url: "/about" }
+];
+const breadcrumbSchema = getBreadcrumbSchema(breadcrumbs, siteUrl);
 ---
 
-<Layout title="About Us | Last Sem" description="Learn more about Last Sem, the dedicated platform for university students to find and share study resources.">
+<Layout
+  title="About Us | University Study Resources Platform | Last Sem"
+  description="Learn about Last Sem, an academic discovery platform organizing lecture notes, previous year question papers, syllabi, and study material for university students."
+  canonical={`${siteUrl}/about`}
+  breadcrumbs={breadcrumbs}
+  schema={breadcrumbSchema}
+>
+  <!-- Hero Section -->
   <div class="mesh-gradient-bg border-b border-hairline py-16 md:py-24 text-center">
     <div class="max-w-[800px] mx-auto px-4">
       <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-2">About Last Sem</span>
-      <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-ink mb-6">Study Material for Every Semester.</h1>
-      <p class="text-base md:text-lg text-body max-w-[600px] mx-auto leading-relaxed">
-        A fast, clean, and reliable platform built for university students to access lecture notes, exam papers, syllabus guidelines, and study resources.
+      <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-ink mb-6">Organized Study Material for Every Semester.</h1>
+      <p class="text-base md:text-lg text-body max-w-[650px] mx-auto leading-relaxed">
+        A fast, clean, and reliable discovery platform built for university students to access lecture notes, past exam papers, course syllabi, and academic resources.
       </p>
     </div>
   </div>
 
-  <div class="max-w-[800px] mx-auto px-4 py-16 space-y-12">
+  <!-- Main Content Sections -->
+  <div class="max-w-[850px] mx-auto px-4 py-16 space-y-12 text-body leading-relaxed">
+    
+    <!-- Topic 1: What Last Sem is & Problem Solved -->
     <section class="space-y-4">
       <h2 class="text-xl md:text-2xl font-bold text-ink">Built for Real Student Needs</h2>
-      <p class="text-body text-sm md:text-base leading-relaxed">
-        Every semester, students spend hours searching for reliable notes, past examination papers, and course syllabi scattered across chat groups and personal drives. Last Sem organizes all academic materials clearly by university, course, semester, and subject so you can quickly find what you need to prepare for exams.
+      <p class="text-sm md:text-base leading-relaxed">
+        Every semester, university students spend valuable hours searching for reliable lecture notes, past examination question papers, and course syllabi scattered across personal drives, chat groups, and disorganized files. <strong>Last Sem</strong> eliminates this friction by organizing student academic materials into a clean, structured catalog tailored directly to university curricula.
+      </p>
+      <p class="text-sm md:text-base leading-relaxed">
+        We believe accessing university study resources should be straightforward, fast, and free of ad clutter or download traps. Whether preparing for mid-term tests, semester finals, or lab practicals, students can discover verified academic materials in seconds.
       </p>
     </section>
 
-    <section class="space-y-4">
-      <h2 class="text-xl md:text-2xl font-bold text-ink">Clean & Direct Access</h2>
-      <p class="text-body text-sm md:text-base leading-relaxed">
-        We believe accessing study material should be straightforward and free of clutter. Materials on Last Sem are uploaded and categorized by subject matter. Secure student login (via Google or GitHub) is used to maintain file security and protect against download spam.
+    <!-- Topic 2: Structured Academic Architecture -->
+    <section class="bg-canvas border border-hairline rounded-2xl p-6 md:p-8 shadow-lvl1 space-y-4">
+      <h2 class="text-xl md:text-2xl font-bold text-ink">Structured Four-Tier Architecture</h2>
+      <p class="text-sm md:text-base leading-relaxed">
+        To streamline academic resource discovery, Last Sem categorizes all study material through an intuitive four-tier hierarchy:
       </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-2">
+        <div class="p-4 bg-canvas-soft border border-hairline rounded-lg text-center">
+          <span class="font-mono text-xs text-mute block uppercase mb-1">Tier 1</span>
+          <strong class="text-ink text-sm block">University</strong>
+          <span class="text-xs text-body">Institution catalog</span>
+        </div>
+        <div class="p-4 bg-canvas-soft border border-hairline rounded-lg text-center">
+          <span class="font-mono text-xs text-mute block uppercase mb-1">Tier 2</span>
+          <strong class="text-ink text-sm block">Course</strong>
+          <span class="text-xs text-body">Degree program</span>
+        </div>
+        <div class="p-4 bg-canvas-soft border border-hairline rounded-lg text-center">
+          <span class="font-mono text-xs text-mute block uppercase mb-1">Tier 3</span>
+          <strong class="text-ink text-sm block">Semester</strong>
+          <span class="text-xs text-body">Academic term</span>
+        </div>
+        <div class="p-4 bg-canvas-soft border border-hairline rounded-lg text-center">
+          <span class="font-mono text-xs text-mute block uppercase mb-1">Tier 4</span>
+          <strong class="text-ink text-sm block">Subject</strong>
+          <span class="text-xs text-body">Resource & papers</span>
+        </div>
+      </div>
     </section>
 
-    <div class="bg-canvas border border-hairline rounded-lg p-6 flex flex-col md:flex-row justify-between items-center gap-4 shadow-lvl2">
+    <!-- Topic 3: Exam Preparation Strategy & Multi-University Vision -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-canvas-soft border border-hairline rounded-xl p-6 shadow-lvl1 space-y-3">
+        <h3 class="text-lg font-bold text-ink">Streamlined Exam Preparation</h3>
+        <p class="text-xs md:text-sm text-body leading-relaxed">
+          Effective semester preparation relies on structured study habits. Reviewing concise lecture notes alongside authentic previous year question papers allows students to identify core syllabus concepts, understand question patterns, and practice effective time management before finals.
+        </p>
+      </div>
+      <div class="bg-canvas-soft border border-hairline rounded-xl p-6 shadow-lvl1 space-y-3">
+        <h3 class="text-lg font-bold text-ink">Multi-University Vision</h3>
+        <p class="text-xs md:text-sm text-body leading-relaxed">
+          Last Sem's underlying system is built to scale across higher education institutions nationwide. As new universities, departments, and degree programs join the platform, students gain access to a growing repository of quality academic materials.
+        </p>
+      </div>
+    </section>
+
+    <!-- Support Callout -->
+    <div class="bg-canvas border border-hairline rounded-xl p-6 flex flex-col md:flex-row justify-between items-center gap-4 shadow-lvl2">
       <div>
         <h3 class="font-bold text-ink text-base">Have questions or feedback?</h3>
-        <p class="text-xs text-body">Reach out to our support team for inquiries or suggestions.</p>
+        <p class="text-xs text-body">Reach out to our support desk for inquiries or resource suggestions.</p>
       </div>
       <a href="/contact" class="bg-primary hover:bg-ink text-on-primary text-xs font-semibold px-5 py-2.5 rounded-full cursor-pointer transition-colors whitespace-nowrap shadow-lvl1">
         Contact Support
       </a>
     </div>
+
   </div>
 </Layout>

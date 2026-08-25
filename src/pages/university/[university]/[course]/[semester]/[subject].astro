@@ -1,6 +1,7 @@
 ---
 import Layout from "../../../../../layouts/Layout.astro";
 import { getDb } from "../../../../../db/client";
+import { getSiteUrl, getBreadcrumbSchema } from "../../../../../lib/seo";
 
 const { university: univSlug, course: courseSlug, semester: semesterSlug, subject: subjectSlug } = Astro.params;
 const db = getDb(Astro.locals);
@@ -72,18 +73,21 @@ const groupedResources = resourceTypes.reduce((acc, type) => {
   return acc;
 }, {} as Record<string, typeof resources>);
 
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
 const breadcrumbs = [
   { name: university.name, url: `/university/${university.slug}` },
   { name: course.name, url: `/university/${university.slug}/${course.slug}` },
   { name: semester.name, url: `/university/${university.slug}/${course.slug}/${semester.slug}` },
-  { name: subject.name }
+  { name: subject.name, url: `/university/${university.slug}/${course.slug}/${semester.slug}/${subject.slug}` }
 ];
+const breadcrumbSchema = getBreadcrumbSchema(breadcrumbs, siteUrl);
 ---
 
 <Layout 
-  title={`${subject.name} Notes & Question Papers | Last Sem`} 
-  description={`Download ${subject.name} lecture notes, previous year question papers, and syllabus for ${course.name} at ${university.name} on Last Sem.`}
+  title={`${university.name} ${course.name} ${subject.name} Notes & Study Material | Last Sem`} 
+  description={`Download ${university.name} ${course.name} ${subject.name} lecture notes, previous year question papers, assignments, and syllabus on Last Sem.`}
   breadcrumbs={breadcrumbs}
+  schema={breadcrumbSchema}
 >
   <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
     <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
@@ -119,6 +123,7 @@ const breadcrumbs = [
                 {items.map(res => (
                   <a 
                     href={`/resource/${res.resourceSlug}`} 
+                    aria-label={`View resource: ${res.title}`}
                     class="group block bg-canvas border border-hairline rounded-lg p-5 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
                   >
                     <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors leading-snug mb-1">
@@ -145,6 +150,7 @@ const breadcrumbs = [
             {relatedSubjects.map(sub => (
               <a 
                 href={`/university/${university.slug}/${course.slug}/${semester.slug}/${sub.slug}`}
+                aria-label={`View ${sub.name} notes and study materials`}
                 class="block group"
               >
                 <h4 class="text-sm font-medium text-ink group-hover:text-link transition-colors">

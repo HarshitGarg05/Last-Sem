@@ -1,8 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { getUniversities, searchResources } from "../db/queries";
+import { getSiteUrl } from "../lib/seo";
 
 const url = new URL(Astro.request.url);
+const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
 const query = (url.searchParams.get("q") || "").trim();
 const filterType = url.searchParams.get("type") || "";
 const filterUniv = url.searchParams.get("university") || "";
@@ -26,7 +28,11 @@ const resourceTypes = [
 ];
 ---
 
-<Layout title="Search Study Material & Notes | Last Sem" description="Find notes, previous year question papers, assignments, and exam reference material. Filter by university or category.">
+<Layout 
+  title="Search University Study Material & Notes | Last Sem" 
+  description="Search university notes, previous year question papers, assignments, and exam reference material. Filter by university or category."
+  canonical={`${siteUrl}/search`}
+>
   <div class="border-b border-hairline bg-canvas py-8">
     <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
       <h1 class="text-2xl font-bold tracking-tight text-ink mb-1">Search Resources</h1>
@@ -49,6 +55,7 @@ const resourceTypes = [
               name="q" 
               value={query}
               placeholder="e.g. DBMS, operating systems" 
+              aria-label="Search keyword"
               class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
             />
           </div>
@@ -60,6 +67,7 @@ const resourceTypes = [
           <select 
             id="type" 
             name="type" 
+            aria-label="Select resource type"
             class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1 cursor-pointer"
           >
             <option value="">All Resource Types</option>
@@ -75,6 +83,7 @@ const resourceTypes = [
           <select 
             id="university" 
             name="university" 
+            aria-label="Select university"
             class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1 cursor-pointer"
           >
             <option value="">All Universities</option>
@@ -88,6 +97,7 @@ const resourceTypes = [
         <div class="flex gap-2 pt-2">
           <button 
             type="submit" 
+            aria-label="Apply selected search filters"
             class="flex-1 bg-primary hover:bg-ink text-on-primary text-xs font-semibold py-2.5 px-4 rounded-full cursor-pointer transition-colors shadow-lvl2 text-center"
           >
             Apply Filters
@@ -96,9 +106,10 @@ const resourceTypes = [
           {(query || filterType || filterUniv) && (
             <a 
               href="/search" 
+              aria-label="Reset all search filters"
               class="bg-canvas border border-hairline hover:border-hairline-strong text-body text-xs font-medium py-2.5 px-4 rounded-full transition-colors text-center"
             >
-              Reset
+              Reset Filters
             </a>
           )}
         </div>
@@ -134,7 +145,7 @@ const resourceTypes = [
             <p class="text-sm text-body max-w-[400px] mx-auto mb-6">
               Try adjusting your keywords, changing resource type, or clearing your filters to see more results.
             </p>
-            <a href="/search" class="inline-block bg-primary text-on-primary text-xs font-semibold px-5 py-2.5 rounded-full shadow-lvl2">
+            <a href="/search" aria-label="Clear all search filters" class="inline-block bg-primary text-on-primary text-xs font-semibold px-5 py-2.5 rounded-full shadow-lvl2">
               Clear All Filters
             </a>
           </div>
@@ -143,6 +154,7 @@ const resourceTypes = [
             {results.map(res => (
               <a 
                 href={`/resource/${res.resourceSlug}`} 
+                aria-label={`View resource: ${res.title} (${res.type})`}
                 class="group block bg-canvas border border-hairline rounded-lg p-6 hover:border-hairline-strong hover:shadow-lvl3 transition-all"
               >
                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-2">
