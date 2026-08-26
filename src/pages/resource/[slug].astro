@@ -89,34 +89,37 @@ const returnToPath = url.pathname + url.search;
   breadcrumbs={breadcrumbs}
   schema={resourceSchema}
 >
-  <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
+  <!-- Hero Header Section -->
+  <div class="pt-8 pb-4">
     <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
-      <div class="flex items-center gap-2 mb-3">
-        <span class="bg-primary text-on-primary text-[10px] uppercase font-mono px-2 py-0.5 rounded shadow-lvl1">
-          {resource.type}
-        </span>
-        <span class="text-xs text-mute font-mono">{context.universityName}</span>
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-10 shadow-lvl2 text-center">
+        <div class="flex items-center justify-center gap-3 mb-3">
+          <span class="bg-canvas-soft border border-hairline px-3 py-1 rounded-full text-[10px] text-body uppercase font-mono leading-none inline-flex items-center justify-center shrink-0">
+            {resource.type}
+          </span>
+          <span class="text-xs text-mute font-mono truncate">{context.universityName}</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-ink mb-4 max-w-[900px] mx-auto leading-tight">
+          {resource.title}
+        </h1>
+        <p class="text-sm md:text-base text-body max-w-[700px] mx-auto leading-relaxed">{resource.description}</p>
       </div>
-      <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-ink mb-4 max-w-[800px] leading-tight">
-        {resource.title}
-      </h1>
-      <p class="text-sm md:text-base text-body max-w-[700px] leading-relaxed">{resource.description}</p>
     </div>
   </div>
 
-  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
     
     <!-- Left Column (8 cols) -->
     <div class="lg:col-span-8 space-y-8">
       
       <!-- Download Box -->
-      <div class="bg-canvas border border-hairline rounded-lg p-6 md:p-8 shadow-lvl2">
-        <h2 class="text-lg font-bold text-ink mb-4">File Download</h2>
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-8 shadow-lvl2">
+        <h2 class="text-lg font-bold text-ink mb-4 text-center">File Download</h2>
         
         {fileInfo ? (
-          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 bg-canvas-soft border border-hairline p-5 rounded-lg">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-6 bg-canvas border border-hairline p-5 rounded-2xl shadow-lvl1">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-canvas rounded border border-hairline flex items-center justify-center text-link shadow-lvl1 shrink-0">
+              <div class="w-10 h-10 bg-canvas-soft rounded-xl border border-hairline flex items-center justify-center text-link shadow-lvl1 shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
@@ -149,29 +152,29 @@ const returnToPath = url.pathname + url.search;
             )}
           </div>
         ) : (
-          <p class="text-sm text-body">No file is attached to this resource record.</p>
+          <p class="text-sm text-body text-center">No file is attached to this resource record.</p>
         )}
       </div>
 
       <!-- Detail cards -->
-      <div class="bg-canvas border border-hairline rounded-lg p-6">
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-8 shadow-lvl2 text-center">
         <h2 class="text-xs font-bold uppercase font-mono tracking-wider text-mute mb-4">Curriculum Details</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div>
-            <span class="text-[10px] text-mute font-mono block">UNIVERSITY</span>
-            <a href={`/university/${context.universitySlug}`} aria-label={`View ${context.universityName} study resources`} class="text-sm text-link hover:text-link-deep font-medium">{context.universityName}</a>
+          <div class="p-3 bg-canvas border border-hairline rounded-2xl shadow-lvl1">
+            <span class="text-[10px] text-mute font-mono block mb-1">UNIVERSITY</span>
+            <a href={`/university/${context.universitySlug}`} aria-label={`View ${context.universityName} study resources`} class="text-xs sm:text-sm text-link hover:text-link-deep font-medium block truncate">{context.universityName}</a>
           </div>
-          <div>
-            <span class="text-[10px] text-mute font-mono block">COURSE / BRANCH</span>
-            <a href={`/university/${context.universitySlug}/${context.courseSlug}`} aria-label={`View ${context.universityName} ${context.courseName} notes`} class="text-sm text-link hover:text-link-deep font-medium">{context.courseName}</a>
+          <div class="p-3 bg-canvas border border-hairline rounded-2xl shadow-lvl1">
+            <span class="text-[10px] text-mute font-mono block mb-1">COURSE / BRANCH</span>
+            <a href={`/university/${context.universitySlug}/${context.courseSlug}`} aria-label={`View ${context.universityName} ${context.courseName} notes`} class="text-xs sm:text-sm text-link hover:text-link-deep font-medium block truncate">{context.courseName}</a>
           </div>
-          <div>
-            <span class="text-[10px] text-mute font-mono block">SEMESTER</span>
-            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}`} aria-label={`View ${context.semesterName} study material`} class="text-sm text-link hover:text-link-deep font-medium">{context.semesterName}</a>
+          <div class="p-3 bg-canvas border border-hairline rounded-2xl shadow-lvl1">
+            <span class="text-[10px] text-mute font-mono block mb-1">SEMESTER</span>
+            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}`} aria-label={`View ${context.semesterName} study material`} class="text-xs sm:text-sm text-link hover:text-link-deep font-medium block truncate">{context.semesterName}</a>
           </div>
-          <div>
-            <span class="text-[10px] text-mute font-mono block">SUBJECT</span>
-            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}/${context.subjectSlug}`} aria-label={`View ${context.subjectName} resources`} class="text-sm text-link hover:text-link-deep font-medium">{context.subjectName}</a>
+          <div class="p-3 bg-canvas border border-hairline rounded-2xl shadow-lvl1">
+            <span class="text-[10px] text-mute font-mono block mb-1">SUBJECT</span>
+            <a href={`/university/${context.universitySlug}/${context.courseSlug}/${context.semesterSlug}/${context.subjectSlug}`} aria-label={`View ${context.subjectName} resources`} class="text-xs sm:text-sm text-link hover:text-link-deep font-medium block truncate">{context.subjectName}</a>
           </div>
         </div>
       </div>
@@ -182,16 +185,16 @@ const returnToPath = url.pathname + url.search;
       
       <!-- Related resources -->
       {related.length > 0 && (
-        <div class="bg-canvas border border-hairline rounded-lg p-6">
+        <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 shadow-lvl2 text-center">
           <h3 class="font-semibold text-sm uppercase tracking-wider text-mute font-mono mb-4">Related Materials</h3>
           <div class="space-y-3">
             {related.map(res => (
               <a 
                 href={`/resource/${res.slug}`}
                 aria-label={`View related material: ${res.title}`}
-                class="block group"
+                class="block group bg-canvas border border-hairline rounded-2xl p-4 hover:border-hairline-strong shadow-lvl1 transition-all"
               >
-                <span class="bg-canvas-soft border border-hairline px-1.5 py-0.5 rounded text-[8px] text-body uppercase font-mono inline-block mb-1">
+                <span class="bg-canvas-soft border border-hairline px-2.5 py-0.5 rounded-full text-[9px] text-body uppercase font-mono inline-block mb-1">
                   {res.type}
                 </span>
                 <h4 class="text-sm font-medium text-ink group-hover:text-link transition-colors line-clamp-2">
@@ -204,9 +207,9 @@ const returnToPath = url.pathname + url.search;
       )}
 
       <!-- Information Card -->
-      <div class="bg-canvas border border-hairline rounded-lg p-6 text-xs text-body space-y-2">
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 text-center text-xs text-body space-y-2 shadow-lvl2">
         <h4 class="font-bold text-ink text-sm">Free Academic Access</h4>
-        <p>All materials are uploaded for student study preparation and are free to access.</p>
+        <p class="leading-relaxed">All materials are uploaded for student study preparation and are free to access.</p>
       </div>
 
     </div>

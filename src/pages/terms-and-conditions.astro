@@ -10,40 +10,45 @@ const siteUrl = getSiteUrl(Astro.locals, Astro.request.url);
   description="Review the terms and conditions for using Last Sem study resource platform."
   canonical={`${siteUrl}/terms-and-conditions`}
 >
-  <div class="border-b border-hairline bg-canvas py-12">
-    <div class="max-w-[800px] w-full mx-auto px-4">
-      <h1 class="text-3xl font-bold tracking-tight text-ink">Terms & Conditions</h1>
-      <p class="text-xs text-mute font-mono mt-1">last updated: August 24, 2026</p>
+  <!-- Hero Section -->
+  <div class="pt-8 pb-4">
+    <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-8 text-center shadow-lvl2">
+        <h1 class="text-3xl font-bold tracking-tight text-ink">Terms & Conditions</h1>
+        <p class="text-xs text-mute font-mono mt-1">last updated: August 24, 2026</p>
+      </div>
     </div>
   </div>
 
-  <div class="max-w-[800px] w-full mx-auto px-4 py-12 space-y-6">
-    <section class="space-y-3">
-      <h2 class="text-xl font-bold text-ink">1. Acceptance of Terms</h2>
-      <p class="text-body leading-relaxed text-sm md:text-base">
-        By accessing or downloading files on Last Sem, you agree to these Terms & Conditions. If you do not agree, please discontinue using the website.
-      </p>
-    </section>
+  <div class="max-w-[1000px] w-full mx-auto px-4 md:px-6 pb-16 space-y-6">
+    <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-8 md:p-10 shadow-lvl2 space-y-6">
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold text-ink">1. Acceptance of Terms</h2>
+        <p class="text-body leading-relaxed text-sm md:text-base">
+          By accessing or downloading files on Last Sem, you agree to these Terms & Conditions. If you do not agree, please discontinue using the website.
+        </p>
+      </section>
 
-    <section class="space-y-3">
-      <h2 class="text-xl font-bold text-ink">2. Permitted Use</h2>
-      <p class="text-body leading-relaxed text-sm md:text-base">
-        Study resources (lecture notes, exam papers, syllabus documents) are provided for personal educational study. You agree not to re-sell, bundle, or re-distribute downloaded materials on commercial services.
-      </p>
-    </section>
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold text-ink">2. Permitted Use</h2>
+        <p class="text-body leading-relaxed text-sm md:text-base">
+          Study resources (lecture notes, exam papers, syllabus documents) are provided for personal educational study. You agree not to re-sell, bundle, or re-distribute downloaded materials on commercial services.
+        </p>
+      </section>
 
-    <section class="space-y-3">
-      <h2 class="text-xl font-bold text-ink">3. DMCA & Content Removal</h2>
-      <p class="text-body leading-relaxed text-sm md:text-base">
-        We respect copyright rights. If you believe a file uploaded to Last Sem infringes your copyright, please email us with the resource link and proof of ownership. Confirmed infringing files will be removed promptly.
-      </p>
-    </section>
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold text-ink">3. DMCA & Content Removal</h2>
+        <p class="text-body leading-relaxed text-sm md:text-base">
+          We respect copyright rights. If you believe a file uploaded to Last Sem infringes your copyright, please email us with the resource link and proof of ownership. Confirmed infringing files will be removed promptly.
+        </p>
+      </section>
 
-    <section class="space-y-3">
-      <h2 class="text-xl font-bold text-ink">4. Disclaimer</h2>
-      <p class="text-body leading-relaxed text-sm md:text-base">
-        Study materials are provided for reference purposes. Last Sem is not affiliated with any specific university or university examination board.
-      </p>
-    </section>
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold text-ink">4. Disclaimer</h2>
+        <p class="text-body leading-relaxed text-sm md:text-base">
+          Study materials are provided for reference purposes. Last Sem is not affiliated with any specific university or university examination board.
+        </p>
+      </section>
+    </div>
   </div>
 </Layout>

@@ -26,6 +26,7 @@ if (db) {
         ORDER BY u.name ASC, c.name ASC, s.name ASC, sub.name ASC
       `).all<any>();
       subjects = results || [];
+      var currentSubject = subjects.find(s => s.id === resource.subject_id);
     }
   } catch (e) {
     console.error("Error loading resource for edit:", e);
@@ -189,21 +190,47 @@ const resourceTypes = [
             />
           </div>
 
-          <!-- Subject mapping -->
-          <div>
-            <label for="subject_id" class="block font-mono text-[10px] uppercase tracking-wider text-mute mb-1.5 font-semibold">Subject Mapping</label>
-            <select 
-              id="subject_id" 
-              name="subject_id" 
-              required 
-              class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong cursor-pointer"
+          <!-- Subject mapping (Searchable Combobox) -->
+          <div class="relative" id="subject-search-wrapper">
+            <label for="subject-search-input" class="block font-mono text-[10px] uppercase tracking-wider text-mute mb-1.5 font-semibold">Subject Mapping</label>
+            <input type="hidden" id="subject_id" name="subject_id" value={resource.subject_id} required />
+            <div class="relative">
+              <input 
+                type="text" 
+                id="subject-search-input" 
+                placeholder="Type to filter subjects (e.g. Natural Language Processing, Computer Vision)..." 
+                value={currentSubject ? `${currentSubject.universityName} › ${currentSubject.courseName} › ${currentSubject.semesterName} › ${currentSubject.name}` : ""}
+                autocomplete="off"
+                required
+                class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 pr-10 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
+              />
+              <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-mute">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </div>
+            </div>
+            <div 
+              id="subject-dropdown-list" 
+              class="hidden absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto bg-canvas border border-hairline rounded shadow-lvl4 z-50 py-1 divide-y divide-hairline/40"
             >
               {subjects.map(s => (
-                <option value={s.id} selected={resource.subject_id === s.id}>
-                  {s.universityName} &rsaquo; {s.courseName} &rsaquo; {s.semesterName} &rsaquo; {s.name}
-                </option>
+                <div 
+                  class="subject-option px-3.5 py-2.5 text-xs text-ink hover:bg-link-bg-soft/50 hover:text-link cursor-pointer transition-colors"
+                  data-id={s.id}
+                  data-label={`${s.universityName} › ${s.courseName} › ${s.semesterName} › ${s.name}`}
+                  data-subject={s.name}
+                  data-university={s.universityName}
+                  data-course={s.courseName}
+                >
+                  <div class="font-semibold text-ink text-xs">{s.name}</div>
+                  <div class="text-[10px] text-mute font-mono mt-0.5">{s.universityName} &rsaquo; {s.courseName} &rsaquo; {s.semesterName}</div>
+                </div>
               ))}
-            </select>
+              <div id="no-subject-found" class="hidden px-3.5 py-3 text-xs text-mute text-center italic">
+                No matching subjects found
+              </div>
+            </div>
           </div>
 
           <!-- Resource Type & Status -->
@@ -302,4 +329,69 @@ const resourceTypes = [
     )}
 
   </div>
+
+  <script is:inline>
+    document.addEventListener("DOMContentLoaded", function () {
+      var wrapper = document.getElementById("subject-search-wrapper");
+      var searchInput = document.getElementById("subject-search-input");
+      var hiddenInput = document.getElementById("subject_id");
+      var dropdown = document.getElementById("subject-dropdown-list");
+      var options = Array.from(document.querySelectorAll(".subject-option"));
+      var noFound = document.getElementById("no-subject-found");
+
+      if (!searchInput || !dropdown) return;
+
+      function filterOptions() {
+        var query = searchInput.value.toLowerCase().trim();
+        var visibleCount = 0;
+
+        options.forEach(function (opt) {
+          var subject = (opt.dataset.subject || "").toLowerCase();
+          var university = (opt.dataset.university || "").toLowerCase();
+          var course = (opt.dataset.course || "").toLowerCase();
+          var label = (opt.dataset.label || "").toLowerCase();
+
+          if (!query || subject.includes(query) || university.includes(query) || course.includes(query) || label.includes(query)) {
+            opt.classList.remove("hidden");
+            visibleCount++;
+          } else {
+            opt.classList.add("hidden");
+          }
+        });
+
+        if (visibleCount === 0) {
+          noFound.classList.remove("hidden");
+        } else {
+          noFound.classList.add("hidden");
+        }
+      }
+
+      searchInput.addEventListener("focus", function () {
+        dropdown.classList.remove("hidden");
+        filterOptions();
+      });
+
+      searchInput.addEventListener("input", function () {
+        dropdown.classList.remove("hidden");
+        hiddenInput.value = ""; // Reset until selected
+        filterOptions();
+      });
+
+      options.forEach(function (opt) {
+        opt.addEventListener("click", function () {
+          var id = opt.dataset.id;
+          var label = opt.dataset.label;
+          hiddenInput.value = id;
+          searchInput.value = label;
+          dropdown.classList.add("hidden");
+        });
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!wrapper.contains(e.target)) {
+          dropdown.classList.add("hidden");
+        }
+      });
+    });
+  </script>
 </Layout>

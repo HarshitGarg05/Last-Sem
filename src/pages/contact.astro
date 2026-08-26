@@ -16,66 +16,47 @@ const breadcrumbSchema = getBreadcrumbSchema(breadcrumbs, siteUrl);
   breadcrumbs={breadcrumbs}
   schema={breadcrumbSchema}
 >
-  <div
-    class="mesh-gradient-bg border-b border-hairline py-16 md:py-24 text-center"
-  >
-    <div class="max-w-[800px] mx-auto px-4">
-      <span
-        class="font-mono text-xs uppercase tracking-wider text-mute block mb-2"
-        >Support Desk</span
-      >
-      <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-ink mb-4">
-        Get in Touch
-      </h1>
-      <p
-        class="text-sm md:text-base text-body max-w-[500px] mx-auto leading-relaxed"
-      >
-        Have questions about file downloads, resource suggestions, or copyright
-        inquiries? Send us a message.
-      </p>
+  <!-- Hero Section -->
+  <div class="pt-8 pb-4">
+    <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-8 md:p-12 text-center shadow-lvl2">
+        <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-2">Support Desk</span>
+        <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-ink mb-4">
+          Get in Touch
+        </h1>
+        <p class="text-sm md:text-base text-body max-w-[500px] mx-auto leading-relaxed">
+          Have questions about file downloads, resource suggestions, or copyright inquiries? Send us a message.
+        </p>
+      </div>
     </div>
   </div>
 
-  <div class="max-w-[500px] mx-auto px-4 py-16">
-    <div
-      class="bg-canvas border border-hairline rounded-lg p-8 shadow-lvl3 space-y-6"
-    >
-      <h2 class="text-lg font-bold text-ink border-b border-hairline pb-3">
+  <div class="max-w-[650px] mx-auto px-4 pb-16">
+    <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-8 md:p-10 shadow-lvl2 space-y-6">
+      <h2 class="text-lg md:text-xl font-bold text-ink border-b border-hairline pb-3">
         Contact Information
       </h2>
 
-      <div class="space-y-4">
+      <div class="space-y-5">
         <div>
-          <span
-            class="block font-mono text-[10px] uppercase tracking-wider text-mute font-medium"
-            >Email Address</span
-          >
+          <span class="block font-mono text-[10px] uppercase tracking-wider text-mute font-medium mb-1">Email Address</span>
           <a
             href="mailto:support.lastsem@gmail.com"
-            class="text-sm font-semibold text-link hover:text-link-deep transition-colors"
-            >support.lastsem@gmail.com</a
+            class="text-sm md:text-base font-semibold text-link hover:text-link-deep transition-colors"
           >
+            support.lastsem@gmail.com
+          </a>
         </div>
 
         <div>
-          <span
-            class="block font-mono text-[10px] uppercase tracking-wider text-mute font-medium"
-            >Response Time</span
-          >
-          <span class="text-sm text-body"
-            >Typically within 24-48 business hours.</span
-          >
+          <span class="block font-mono text-[10px] uppercase tracking-wider text-mute font-medium mb-1">Response Time</span>
+          <span class="text-sm text-body">Typically within 24-48 business hours.</span>
         </div>
 
         <div>
-          <span
-            class="block font-mono text-[10px] uppercase tracking-wider text-mute font-medium"
-            >DMCA & Content Notices</span
-          >
-          <p class="text-xs text-body leading-relaxed mt-1">
-            If you are a copyright holder and wish to request removal of a
-            resource, please email us with the resource link and ownership
-            details.
+          <span class="block font-mono text-[10px] uppercase tracking-wider text-mute font-medium mb-1">DMCA & Content Notices</span>
+          <p class="text-xs md:text-sm text-body leading-relaxed mt-1">
+            If you are a copyright holder and wish to request removal of a resource, please email us with the resource link and ownership details.
           </p>
         </div>
       </div>

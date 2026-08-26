@@ -62,117 +62,127 @@ const { user } = Astro.locals;
   breadcrumbs={breadcrumbs}
   schema={breadcrumbSchema}
 >
-  <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
-    <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-      <div>
-        <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-1">
-          {university.name}
-        </span>
-        <h1 class="text-3xl font-bold tracking-tight text-ink mb-2">{course.name}</h1>
-        <p class="text-sm md:text-base text-body max-w-[600px]">{course.description}</p>
-      </div>
+  <!-- Hero Section -->
+  <div class="pt-8 pb-4">
+    <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-10 shadow-lvl2 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-mute block mb-1">
+            {university.name}
+          </span>
+          <h1 class="text-2xl md:text-4xl font-bold tracking-tight text-ink mb-2">{course.name}</h1>
+          <p class="text-sm md:text-base text-body max-w-[600px]">{course.description}</p>
+        </div>
 
-      {user?.isAdmin && (
-        <div class="flex items-center gap-2 bg-canvas/90 backdrop-blur border border-hairline rounded-lg p-2.5 shadow-lvl1">
-          <a 
-            href="/admin/dashboard" 
-            aria-label="Edit course in Admin Dashboard"
-            class="px-3 py-1.5 rounded-full text-xs font-semibold border border-link/20 bg-link-bg-soft/40 text-link hover:bg-link-bg-soft/70 transition-all inline-flex items-center gap-1"
-          >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-            </svg>
-            <span>Edit in Dashboard</span>
-          </a>
-          <form 
-            action="/admin/dashboard"
-            method="POST" 
-            class="inline"
-            data-confirm={`Are you sure you want to delete course "${course.name}"?`}
-            data-confirm-title="Delete Course"
-            data-confirm-btn="Delete Course"
-            data-confirm-variant="danger"
-          >
-            <input type="hidden" name="action" value="delete-course" />
-            <input type="hidden" name="course_id" value={course.id} />
-            <button 
-              type="submit" 
-              aria-label={`Delete course ${course.name}`}
-              class="px-3 py-1.5 rounded-full text-xs font-semibold border border-error/20 bg-error-soft/50 text-error-deep hover:bg-error-soft transition-all cursor-pointer inline-flex items-center gap-1"
+        {user?.isAdmin && (
+          <div class="flex items-center gap-2 bg-canvas/80 backdrop-blur-md border border-hairline/80 rounded-2xl p-2.5 shadow-lvl1 shrink-0">
+            <a 
+              href="/admin/dashboard" 
+              aria-label="Edit course in Admin Dashboard"
+              class="px-3 py-1.5 rounded-full text-xs font-semibold border border-link/20 bg-link-bg-soft/40 text-link hover:bg-link-bg-soft/70 transition-all inline-flex items-center gap-1 whitespace-nowrap"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
               </svg>
-              <span>Delete</span>
-            </button>
-          </form>
-        </div>
-      )}
+              <span>Edit</span>
+            </a>
+            <form 
+              action="/admin/dashboard"
+              method="POST" 
+              class="inline"
+              data-confirm={`Are you sure you want to delete course "${course.name}"?`}
+              data-confirm-title="Delete Course"
+              data-confirm-btn="Delete Course"
+              data-confirm-variant="danger"
+            >
+              <input type="hidden" name="action" value="delete-course" />
+              <input type="hidden" name="course_id" value={course.id} />
+              <button 
+                type="submit" 
+                aria-label={`Delete course ${course.name}`}
+                class="px-3 py-1.5 rounded-full text-xs font-semibold border border-error/20 bg-error-soft/50 text-error-deep hover:bg-error-soft transition-all cursor-pointer inline-flex items-center gap-1"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+                <span>Delete</span>
+              </button>
+            </form>
+          </div>
+        )}
+      </div>
     </div>
   </div>
 
-  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
     <!-- Semesters (8 cols) -->
     <div class="lg:col-span-8">
-      <div class="mb-6">
-        <h2 class="text-xl font-bold text-ink">Semesters</h2>
-        <p class="text-xs text-mute mt-1">Select a semester to explore subjects and notes.</p>
-      </div>
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-8 shadow-lvl2 text-center">
+        <div class="mb-6">
+          <h2 class="text-xl md:text-2xl font-bold text-ink">Semesters</h2>
+          <p class="text-xs text-mute mt-1">Select a semester to explore subjects and notes.</p>
+        </div>
 
-      {semesters.length === 0 ? (
-        <div class="bg-canvas border border-hairline rounded-lg p-8 text-center text-body">
-          No semesters have been added for this course yet.
-        </div>
-      ) : (
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {semesters.map(sem => (
-            <a 
-              href={`/university/${university.slug}/${course.slug}/${sem.slug}`} 
-              aria-label={`View ${university.name} ${course.name} ${sem.name} study material and subjects`}
-              class="group block bg-canvas border border-hairline rounded-lg p-6 hover:border-hairline-strong hover:shadow-lvl2 transition-all text-center"
-            >
-              <span class="text-lg font-bold text-ink group-hover:text-link transition-colors block mb-1">
-                {sem.name}
-              </span>
-              <span class="text-xs text-mute font-mono block">View {sem.name} study material</span>
-            </a>
-          ))}
-        </div>
-      )}
+        {semesters.length === 0 ? (
+          <div class="bg-canvas border border-hairline rounded-2xl p-8 text-center text-body">
+            No semesters have been added for this course yet.
+          </div>
+        ) : (
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {semesters.map(sem => (
+              <a 
+                href={`/university/${university.slug}/${course.slug}/${sem.slug}`} 
+                aria-label={`View ${university.name} ${course.name} ${sem.name} study material and subjects`}
+                class="group block bg-canvas border border-hairline rounded-2xl p-5 min-h-[84px] flex flex-col justify-center items-center hover:border-hairline-strong hover:shadow-lvl2 transition-all text-center"
+              >
+                <span class="text-base font-bold text-ink group-hover:text-link transition-colors block mb-1">
+                  {sem.name}
+                </span>
+                <span class="text-xs text-mute font-mono block">View {sem.name} study material</span>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
 
     <!-- Recent Uploads Sidebar (4 cols) -->
     <div class="lg:col-span-4">
-      <div class="mb-6">
-        <h2 class="text-xl font-bold text-ink">Recent Uploads</h2>
-        <p class="text-xs text-mute mt-1">Latest materials for this course.</p>
-      </div>
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-8 shadow-lvl2 text-center">
+        <div class="mb-6">
+          <h2 class="text-xl md:text-2xl font-bold text-ink">Recent Uploads</h2>
+          <p class="text-xs text-mute mt-1">Latest materials for this course.</p>
+        </div>
 
-      {recents.length === 0 ? (
-        <div class="bg-canvas border border-hairline rounded-lg p-6 text-sm text-body">
-          No materials uploaded yet.
-        </div>
-      ) : (
-        <div class="space-y-3">
-          {recents.map(res => (
-            <a 
-              href={`/resource/${res.resourceSlug}`} 
-              aria-label={`View resource: ${res.title}`}
-              class="group block bg-canvas border border-hairline rounded-lg p-4 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
-            >
-              <span class="bg-canvas-soft border border-hairline px-2 py-0.5 rounded text-[9px] text-body uppercase font-mono mb-1 inline-block">
-                {res.type}
-              </span>
-              <h3 class="font-medium text-sm text-ink group-hover:text-link transition-colors leading-snug">
-                {res.title}
-              </h3>
-              <span class="text-xs text-mute font-mono block mt-1">
-                {res.subjectName}
-              </span>
-            </a>
-          ))}
-        </div>
-      )}
+        {recents.length === 0 ? (
+          <div class="bg-canvas border border-hairline rounded-2xl p-6 text-sm text-body">
+            No materials uploaded yet.
+          </div>
+        ) : (
+          <div class="space-y-3">
+            {recents.map(res => (
+              <a 
+                href={`/resource/${res.resourceSlug}`} 
+                aria-label={`View resource: ${res.title}`}
+                class="group block bg-canvas border border-hairline rounded-2xl p-5 min-h-[84px] flex flex-col justify-center items-center gap-2 hover:border-hairline-strong hover:shadow-lvl2 transition-all text-center"
+              >
+                <div class="flex items-center justify-center gap-3">
+                  <span class="bg-canvas-soft border border-hairline px-2.5 py-1 rounded-full text-[10px] text-body uppercase font-mono leading-none inline-flex items-center shrink-0">
+                    {res.type}
+                  </span>
+                  <span class="text-xs text-mute font-mono line-clamp-1">
+                    {res.subjectName}
+                  </span>
+                </div>
+                <h3 class="font-medium text-sm text-ink group-hover:text-link transition-colors leading-snug line-clamp-1">
+                  {res.title}
+                </h3>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   </div>
 </Layout>

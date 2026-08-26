@@ -89,23 +89,26 @@ const breadcrumbSchema = getBreadcrumbSchema(breadcrumbs, siteUrl);
   breadcrumbs={breadcrumbs}
   schema={breadcrumbSchema}
 >
-  <div class="mesh-gradient-bg border-b border-hairline py-12 md:py-16">
+  <!-- Hero Section -->
+  <div class="pt-8 pb-4">
     <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
-      <span class="font-mono text-xs text-mute uppercase tracking-wider block mb-1">
-        {university.name} &bull; {course.name} &bull; {semester.name}
-      </span>
-      <h1 class="text-3xl font-bold tracking-tight text-ink mb-2">{subject.name}</h1>
-      <p class="text-sm md:text-base text-body max-w-[650px]">{subject.description}</p>
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-10 shadow-lvl2 text-center">
+        <span class="font-mono text-xs text-mute uppercase tracking-wider block mb-1">
+          {university.name} &bull; {course.name} &bull; {semester.name}
+        </span>
+        <h1 class="text-2xl md:text-4xl font-bold tracking-tight text-ink mb-2">{subject.name}</h1>
+        <p class="text-sm md:text-base text-body max-w-[650px] mx-auto">{subject.description}</p>
+      </div>
     </div>
   </div>
 
-  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
     
     <!-- Resource listings by category (8 cols) -->
-    <div class="lg:col-span-8 space-y-10">
+    <div class="lg:col-span-8 space-y-8">
       
       {resources.length === 0 ? (
-        <div class="bg-canvas border border-hairline rounded-lg p-12 text-center text-body text-sm">
+        <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-12 text-center text-body text-sm shadow-lvl2">
           No resources uploaded for {subject.name} yet. Check back soon.
         </div>
       ) : (
@@ -114,22 +117,22 @@ const breadcrumbSchema = getBreadcrumbSchema(breadcrumbs, siteUrl);
           if (items.length === 0) return null;
           
           return (
-            <div class="space-y-4">
-              <div class="flex items-center justify-between border-b border-hairline pb-2">
-                <h2 class="text-lg font-bold text-ink">{type}</h2>
-                <span class="font-mono text-xs text-mute">{items.length} item{items.length === 1 ? '' : 's'}</span>
+            <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-8 shadow-lvl2 text-center space-y-4">
+              <div class="flex items-center justify-center gap-2">
+                <h2 class="text-xl md:text-2xl font-bold text-ink">{type}</h2>
+                <span class="font-mono text-xs text-mute">({items.length})</span>
               </div>
               <div class="space-y-3">
                 {items.map(res => (
                   <a 
                     href={`/resource/${res.resourceSlug}`} 
                     aria-label={`View resource: ${res.title}`}
-                    class="group block bg-canvas border border-hairline rounded-lg p-5 hover:border-hairline-strong hover:shadow-lvl2 transition-all"
+                    class="group block bg-canvas border border-hairline rounded-2xl p-5 min-h-[84px] flex flex-col justify-center items-center hover:border-hairline-strong hover:shadow-lvl2 transition-all text-center"
                   >
-                    <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors leading-snug mb-1">
+                    <h3 class="font-medium text-base text-ink group-hover:text-link transition-colors leading-snug mb-1 line-clamp-1">
                       {res.title}
                     </h3>
-                    <p class="text-xs text-body line-clamp-2">{res.description}</p>
+                    <p class="text-xs text-body line-clamp-1">{res.description}</p>
                   </a>
                 ))}
               </div>
@@ -144,16 +147,16 @@ const breadcrumbSchema = getBreadcrumbSchema(breadcrumbs, siteUrl);
     <div class="lg:col-span-4 space-y-6">
       
       {relatedSubjects.length > 0 && (
-        <div class="bg-canvas border border-hairline rounded-lg p-6">
+        <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 shadow-lvl2 text-center">
           <h3 class="font-semibold text-sm uppercase tracking-wider text-mute font-mono mb-4">Other Semester Subjects</h3>
           <div class="space-y-3">
             {relatedSubjects.map(sub => (
               <a 
                 href={`/university/${university.slug}/${course.slug}/${semester.slug}/${sub.slug}`}
                 aria-label={`View ${sub.name} notes and study materials`}
-                class="block group"
+                class="block group bg-canvas border border-hairline rounded-2xl p-4 hover:border-hairline-strong shadow-lvl1 transition-all text-center"
               >
-                <h4 class="text-sm font-medium text-ink group-hover:text-link transition-colors">
+                <h4 class="text-sm font-medium text-ink group-hover:text-link transition-colors truncate">
                   {sub.name}
                 </h4>
               </a>

@@ -120,23 +120,26 @@ const resourceTypes = [
 ---
 
 <Layout title="Upload Resource | Last Sem" description="Upload study materials, notes, or previous year papers to Last Sem.">
-  <div class="border-b border-hairline bg-canvas py-8">
-    <div class="max-w-[800px] w-full mx-auto px-4">
-      <a href="/admin/dashboard" class="text-xs text-mute hover:text-ink font-mono">&larr; Back to Dashboard</a>
-      <h1 class="text-2xl font-bold tracking-tight text-ink mt-2">Upload Resource</h1>
-      <p class="text-xs text-mute font-mono">Upload academic materials and study notes</p>
+  <!-- Header Pill Section -->
+  <div class="pt-8 pb-4">
+    <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6">
+      <div class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-8 text-center shadow-lvl2 space-y-2">
+        <a href="/admin/dashboard" class="inline-block text-xs text-mute hover:text-ink font-mono mb-1 transition-colors">&larr; Back to Dashboard</a>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-ink">Upload Resource</h1>
+        <p class="text-xs text-mute font-mono">Upload academic materials and study notes</p>
+      </div>
     </div>
   </div>
 
-  <div class="max-w-[800px] w-full mx-auto px-4 py-8">
+  <div class="max-w-[800px] w-full mx-auto px-4 pb-16">
     
     {errorMessage && (
-      <div class="bg-error-soft border border-error/20 text-error-deep rounded p-4 text-xs font-mono mb-6">
+      <div class="bg-error-soft border border-error/20 text-error-deep rounded-2xl p-4 text-xs font-mono mb-6 shadow-lvl1">
         ⚠️ {errorMessage}
       </div>
     )}
 
-    <form method="POST" enctype="multipart/form-data" class="bg-canvas border border-hairline rounded-lg p-6 md:p-8 shadow-lvl2 space-y-6">
+    <form method="POST" enctype="multipart/form-data" class="bg-canvas/50 backdrop-blur-md border border-hairline/80 rounded-3xl p-6 md:p-10 shadow-lvl2 space-y-6">
       
       <!-- Title -->
       <div>
@@ -147,26 +150,50 @@ const resourceTypes = [
           name="title" 
           required 
           placeholder="e.g. DBMS Normalization and Relational Algebra Notes" 
-          class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong"
+          class="w-full border border-hairline rounded-xl bg-canvas text-sm px-3.5 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
         />
       </div>
 
-      <!-- Subject selection -->
-      <div>
-        <label for="subject_id" class="block font-mono text-[10px] uppercase tracking-wider text-mute mb-1.5 font-semibold">Subject Mapping</label>
-        <select 
-          id="subject_id" 
-          name="subject_id" 
-          required 
-          class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong cursor-pointer"
+      <!-- Subject selection (Searchable Combobox) -->
+      <div class="relative" id="subject-search-wrapper">
+        <label for="subject-search-input" class="block font-mono text-[10px] uppercase tracking-wider text-mute mb-1.5 font-semibold">Subject Mapping</label>
+        <input type="hidden" id="subject_id" name="subject_id" required />
+        <div class="relative">
+          <input 
+            type="text" 
+            id="subject-search-input" 
+            placeholder="Type to filter subjects (e.g. Natural Language Processing, Computer Vision)..." 
+            autocomplete="off"
+            required
+            class="w-full border border-hairline rounded-xl bg-canvas text-sm px-3.5 py-2.5 pr-10 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
+          />
+          <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-mute">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+        </div>
+        <div 
+          id="subject-dropdown-list" 
+          class="hidden absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto bg-canvas border border-hairline rounded-xl shadow-lvl4 z-50 py-1 divide-y divide-hairline/40"
         >
-          <option value="">-- Select Subject --</option>
           {subjects.map(s => (
-            <option value={s.id}>
-              {s.universityName} &rsaquo; {s.courseName} &rsaquo; {s.semesterName} &rsaquo; {s.name}
-            </option>
+            <div 
+              class="subject-option px-3.5 py-2.5 text-xs text-ink hover:bg-link-bg-soft/50 hover:text-link cursor-pointer transition-colors"
+              data-id={s.id}
+              data-label={`${s.universityName} › ${s.courseName} › ${s.semesterName} › ${s.name}`}
+              data-subject={s.name}
+              data-university={s.universityName}
+              data-course={s.courseName}
+            >
+              <div class="font-semibold text-ink text-xs">{s.name}</div>
+              <div class="text-[10px] text-mute font-mono mt-0.5">{s.universityName} &rsaquo; {s.courseName} &rsaquo; {s.semesterName}</div>
+            </div>
           ))}
-        </select>
+          <div id="no-subject-found" class="hidden px-3.5 py-3 text-xs text-mute text-center italic">
+            No matching subjects found
+          </div>
+        </div>
       </div>
 
       <!-- Resource Type & Status -->
@@ -177,7 +204,7 @@ const resourceTypes = [
             id="type" 
             name="type" 
             required 
-            class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong cursor-pointer"
+            class="w-full border border-hairline rounded-xl bg-canvas text-sm px-3.5 py-2.5 text-ink focus:outline-none focus:border-hairline-strong cursor-pointer shadow-lvl1"
           >
             {resourceTypes.map(t => <option value={t}>{t}</option>)}
           </select>
@@ -200,7 +227,7 @@ const resourceTypes = [
           required 
           rows="4" 
           placeholder="Summarize the topics covered in this resource to help students find it." 
-          class="w-full border border-hairline rounded bg-canvas text-sm px-3 py-2 text-ink focus:outline-none focus:border-hairline-strong"
+          class="w-full border border-hairline rounded-xl bg-canvas text-sm px-3.5 py-2.5 text-ink focus:outline-none focus:border-hairline-strong shadow-lvl1"
         ></textarea>
       </div>
 
@@ -212,18 +239,83 @@ const resourceTypes = [
           id="file" 
           name="file" 
           required 
-          class="w-full border border-hairline rounded text-xs px-3 py-2.5 bg-canvas-soft text-ink focus:outline-none cursor-pointer"
+          class="w-full border border-hairline rounded-xl text-xs px-3.5 py-3 bg-canvas-soft text-ink focus:outline-none cursor-pointer shadow-lvl1"
         />
         <span class="text-[10px] text-mute mt-1 block">Maximum file upload size is 25MB.</span>
       </div>
 
       <button 
         type="submit" 
-        class="w-full bg-primary hover:bg-ink text-on-primary text-sm font-semibold py-2.5 rounded-full cursor-pointer shadow-lvl2 transition-colors text-center"
+        class="w-full bg-primary hover:bg-ink text-on-primary text-sm font-semibold py-3 rounded-full cursor-pointer shadow-lvl2 transition-all text-center"
       >
         Publish Resource
       </button>
 
     </form>
   </div>
+
+  <script is:inline>
+    document.addEventListener("DOMContentLoaded", function () {
+      var wrapper = document.getElementById("subject-search-wrapper");
+      var searchInput = document.getElementById("subject-search-input");
+      var hiddenInput = document.getElementById("subject_id");
+      var dropdown = document.getElementById("subject-dropdown-list");
+      var options = Array.from(document.querySelectorAll(".subject-option"));
+      var noFound = document.getElementById("no-subject-found");
+
+      if (!searchInput || !dropdown) return;
+
+      function filterOptions() {
+        var query = searchInput.value.toLowerCase().trim();
+        var visibleCount = 0;
+
+        options.forEach(function (opt) {
+          var subject = (opt.dataset.subject || "").toLowerCase();
+          var university = (opt.dataset.university || "").toLowerCase();
+          var course = (opt.dataset.course || "").toLowerCase();
+          var label = (opt.dataset.label || "").toLowerCase();
+
+          if (!query || subject.includes(query) || university.includes(query) || course.includes(query) || label.includes(query)) {
+            opt.classList.remove("hidden");
+            visibleCount++;
+          } else {
+            opt.classList.add("hidden");
+          }
+        });
+
+        if (visibleCount === 0) {
+          noFound.classList.remove("hidden");
+        } else {
+          noFound.classList.add("hidden");
+        }
+      }
+
+      searchInput.addEventListener("focus", function () {
+        dropdown.classList.remove("hidden");
+        filterOptions();
+      });
+
+      searchInput.addEventListener("input", function () {
+        dropdown.classList.remove("hidden");
+        hiddenInput.value = ""; // Reset until selected
+        filterOptions();
+      });
+
+      options.forEach(function (opt) {
+        opt.addEventListener("click", function () {
+          var id = opt.dataset.id;
+          var label = opt.dataset.label;
+          hiddenInput.value = id;
+          searchInput.value = label;
+          dropdown.classList.add("hidden");
+        });
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!wrapper.contains(e.target)) {
+          dropdown.classList.add("hidden");
+        }
+      });
+    });
+  </script>
 </Layout>
